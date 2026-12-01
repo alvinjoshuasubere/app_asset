@@ -190,6 +190,16 @@
           >
             <font-awesome-icon icon="user-plus" class="mr-2" />Assign
           </b-button>
+          <b-button
+            v-if="associatedIctAssets.length > 0"
+            size="sm"
+            variant="info"
+            class="mr-1"
+            @click="openAssociatedIctModal"
+          >
+            <font-awesome-icon icon="link" class="mr-2" />Associated ICT Assets
+            ({{ associatedIctAssets.length }})
+          </b-button>
         </div>
 
         <hr />
@@ -555,6 +565,59 @@
       </template>
     </b-modal>
     <!-- End View Details Modal -->
+
+    <!-- ============================================================ -->
+    <!-- Associated ICT Assets Modal                                  -->
+    <!-- ============================================================ -->
+    <b-modal
+      header-class="assetColor"
+      id="bv-modal-associated-ict"
+      title="Associated ICT Assets"
+      size="xl"
+      hide-footer
+    >
+      <template #modal-title>
+        <div class="modal-title-header">
+          <div class="modal-title-icon">
+            <font-awesome-icon icon="link" />
+          </div>
+          <div class="modal-title-text">
+            <span class="modal-title-main">Associated ICT Assets</span>
+            <span class="modal-title-desc"
+              >ICT records linked to this All Asset record</span
+            >
+          </div>
+        </div>
+      </template>
+      <b-container fluid>
+        <div class="mb-3" v-if="assetDetails.PropertyNo">
+          <strong>Asset:</strong> {{ assetDetails.PropertyNo }} —
+          {{ assetDetails.Description }}
+        </div>
+        <b-table
+          :items="associatedIctAssets"
+          :fields="associatedIctFields"
+          :busy.sync="isAssociatedIctBusy"
+          show-empty
+          small
+          hover
+          responsive
+        >
+          <template #cell(DateAcquired)="row">
+            {{ formatDate(row.item.DateAcquired) }}
+          </template>
+          <template #cell(DateDeployed)="row">
+            {{ formatDate(row.item.DateDeployed) }}
+          </template>
+          <template #table-busy>
+            <div class="text-center text-secondary my-2">
+              <b-spinner class="align-middle"></b-spinner>
+              <strong>&nbsp;Loading...</strong>
+            </div>
+          </template>
+        </b-table>
+      </b-container>
+    </b-modal>
 
     <!-- ============================================================ -->
     <!-- Add Asset Modal                                              -->
@@ -1464,6 +1527,514 @@
     </b-modal>
 
     <!-- ============================================================ -->
+    <!-- Confirm Transfer Incoming Assets Modal                       -->
+    <!-- ============================================================ -->
+    <b-modal
+      no-close-on-backdrop
+      header-class="assetColor"
+      id="bv-modal-confirm-transfer-incoming"
+      title="Confirm Transfer"
+      size="md"
+      centered
+    >
+      <template #modal-title>
+        <div class="modal-title-header">
+          <div class="modal-title-icon">
+            <font-awesome-icon icon="circle-exclamation" />
+          </div>
+          <div class="modal-title-text">
+            <span class="modal-title-main">Confirm Transfer</span>
+            <span class="modal-title-desc"
+              >Transfer selected incoming assets to All Assets</span
+            >
+          </div>
+        </div>
+      </template>
+
+      <div class="transfer-confirm-body">
+        <p class="mb-2">
+          Are you sure you want to transfer
+          <strong>{{ selectedItems.length }} selected incoming asset(s)</strong>
+          to All Assets?
+        </p>
+        <b-alert variant="warning" show class="mb-2 small">
+          This creates new All Asset records and removes them from the New
+          Pending list.
+        </b-alert>
+        <ul v-if="selectedItems.length" class="transfer-confirm-list mb-0">
+          <li
+            v-for="item in selectedItems.slice(0, 5)"
+            :key="item.IncomingAssetId"
+          >
+            <strong>{{ item.PrNo || item.PONo || "No PR/PO" }}</strong>
+            <span class="text-muted"> — {{ item.Description }}</span>
+          </li>
+          <li v-if="selectedItems.length > 5" class="text-muted">
+            and {{ selectedItems.length - 5 }} more...
+          </li>
+        </ul>
+      </div>
+
+      <template v-slot:modal-footer>
+        <div>
+          <b-button
+            size="sm"
+            class="greyBtn mr-2"
+            @click="$bvModal.hide('bv-modal-confirm-transfer-incoming')"
+          >
+            Cancel
+          </b-button>
+          <b-button
+            size="sm"
+            variant="success"
+            @click="confirmTransferIncoming"
+          >
+            <font-awesome-icon icon="arrow-right" class="mr-1" />Yes, Transfer
+          </b-button>
+        </div>
+      </template>
+    </b-modal>
+
+    <!-- ============================================================ -->
+    <!-- ICT Asset Add / Edit Modal                                   -->
+    <!-- ============================================================ -->
+    <b-modal
+      no-close-on-backdrop
+      header-class="assetColor"
+      id="bv-modal-ict-asset"
+      size="xl"
+      @close="resetIctForm"
+    >
+      <template #modal-title>
+        <div class="modal-title-header">
+          <div class="modal-title-icon">
+            <font-awesome-icon
+              :icon="isIctEditMode ? 'pen-to-square' : 'circle-plus'"
+            />
+          </div>
+          <div class="modal-title-text">
+            <span class="modal-title-main">
+              {{ isIctEditMode ? "Edit ICT Asset" : "Add ICT Asset" }}
+            </span>
+            <span class="modal-title-desc">
+              {{
+                isIctEditMode
+                  ? "Update ICT asset information"
+                  : "Fill in the details to create a new ICT asset"
+              }}
+            </span>
+          </div>
+        </div>
+      </template>
+
+      <b-container fluid>
+        <b-row>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Status" class="mb-2">
+              <b-form-input v-model="ictInfo.status" size="sm" readonly></b-form-input>
+            </b-form-group>
+          </b-col>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Qty" class="mb-2">
+              <b-form-input v-model.number="ictInfo.qty" type="number" min="1" size="sm"></b-form-input>
+            </b-form-group>
+          </b-col>
+        </b-row>
+
+        <b-row>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Asset Account" class="mb-2">
+              <v-select
+                v-model="ictInfo.ictAccount"
+                :options="assetAccountOptions"
+                :reduce="(option) => option.value"
+                label="text"
+                placeholder="- Select Account -"
+                clearable
+                :close-on-select="true"
+                :append-to-body="true"
+                :calculate-position="withPopper"
+              />
+            </b-form-group>
+          </b-col>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Asset Category" class="mb-2">
+              <v-select
+                v-model="ictInfo.ictCategory"
+                :options="assetCategoryOptions"
+                :reduce="(option) => option.value"
+                label="text"
+                placeholder="- Select Category -"
+                :disabled="!ictInfo.ictAccount"
+                clearable
+                :close-on-select="true"
+                :append-to-body="true"
+                :calculate-position="withPopper"
+              />
+            </b-form-group>
+          </b-col>
+        </b-row>
+
+        <b-row>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Subcategory" class="mb-2">
+              <v-select
+                v-model="ictInfo.ictSubcategory"
+                :options="assetSubcategoryOptions"
+                :reduce="(option) => option.value"
+                label="text"
+                placeholder="- Select Subcategory -"
+                :disabled="!ictInfo.ictCategory"
+                clearable
+                :close-on-select="true"
+                :append-to-body="true"
+                :calculate-position="withPopper"
+              />
+            </b-form-group>
+          </b-col>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Unit" class="mb-2">
+              <v-select
+                v-model="ictInfo.ictUnit"
+                :options="unitOptions"
+                :reduce="(option) => option.value"
+                label="text"
+                placeholder="- Select Unit -"
+                clearable
+                :close-on-select="true"
+                :append-to-body="true"
+                :calculate-position="withPopper"
+              />
+            </b-form-group>
+          </b-col>
+        </b-row>
+
+        <b-row>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Asset Department" class="mb-2">
+              <v-select
+                v-model="ictInfo.ictDepartment"
+                :options="departmentOptions"
+                :reduce="(option) => option.value"
+                label="text"
+                placeholder="- Select Office -"
+                clearable
+                :close-on-select="true"
+                :append-to-body="true"
+                :calculate-position="withPopper"
+              />
+            </b-form-group>
+          </b-col>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Date Acquired" class="mb-2">
+              <b-form-input
+                v-model="ictInfo.dateAcquired"
+                type="date"
+                size="sm"
+              ></b-form-input>
+            </b-form-group>
+          </b-col>
+        </b-row>
+
+        <b-form-group label-size="sm" label="Item Description" class="mb-2">
+          <b-form-textarea
+            v-model="ictInfo.description"
+            rows="3"
+            size="sm"
+          ></b-form-textarea>
+        </b-form-group>
+
+        <b-row>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Unit Cost" class="mb-2">
+              <b-input-group prepend="₱">
+                <b-form-input
+                  v-model="ictInfo.cost"
+                  type="text"
+                  size="sm"
+                  @input="formatIctCost"
+                ></b-form-input>
+              </b-input-group>
+            </b-form-group>
+          </b-col>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Tag" class="mb-2">
+              <b-form-input v-model="ictInfo.tag" size="sm"></b-form-input>
+            </b-form-group>
+          </b-col>
+        </b-row>
+
+        <b-row>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Model" class="mb-2">
+              <b-form-input v-model="ictInfo.model" size="sm"></b-form-input>
+            </b-form-group>
+          </b-col>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Serial No." class="mb-2">
+              <b-form-input v-model="ictInfo.serialNumber" size="sm"></b-form-input>
+            </b-form-group>
+          </b-col>
+        </b-row>
+
+        <b-row>
+          <b-col md="6">
+            <b-form-group label-size="sm" label="Date Deployed" class="mb-2">
+              <b-form-input
+                v-model="ictInfo.dateDeployed"
+                type="date"
+                size="sm"
+              ></b-form-input>
+            </b-form-group>
+          </b-col>
+        </b-row>
+
+        <b-form-group label-size="sm" label="Remarks" class="mb-2">
+          <b-form-textarea
+            v-model="ictInfo.remarks"
+            rows="3"
+            size="sm"
+          ></b-form-textarea>
+        </b-form-group>
+      </b-container>
+
+      <template v-slot:modal-footer>
+        <div>
+          <b-button
+            size="sm"
+            class="greyBtn mr-2"
+            @click="$bvModal.hide('bv-modal-ict-asset')"
+          >
+            Cancel
+          </b-button>
+          <b-button
+            size="sm"
+            class="primaryBtn"
+            :disabled="isIctSaving"
+            @click="saveIctAsset"
+          >
+            {{
+              isIctSaving
+                ? "Saving..."
+                : isIctEditMode
+                ? "Update ICT Asset"
+                : "Save ICT Asset"
+            }}
+          </b-button>
+        </div>
+      </template>
+    </b-modal>
+
+    <!-- ============================================================ -->
+    <!-- Associate ICT Assets Modal                                   -->
+    <!-- ============================================================ -->
+    <b-modal
+      no-close-on-backdrop
+      header-class="assetColor"
+      id="bv-modal-associate-ict"
+      title="Associate ICT Asset"
+      size="xl"
+    >
+      <template #modal-title>
+        <div class="modal-title-header">
+          <div class="modal-title-icon">
+            <font-awesome-icon icon="link" />
+          </div>
+          <div class="modal-title-text">
+            <span class="modal-title-main">Associate ICT Assets</span>
+            <span class="modal-title-desc"
+              >Link ICT records to the selected All Asset record</span
+            >
+          </div>
+        </div>
+      </template>
+
+      <b-container fluid class="ict-association-layout">
+        <b-row class="ict-association-row">
+          <!-- Left column: details of the All Asset being associated -->
+          <b-col cols="12" lg="4" class="ict-association-left">
+            <div class="ict-details-card" v-if="ictAssociationTarget">
+              <div class="ict-details-header">
+                <font-awesome-icon icon="circle-info" class="mr-2" />
+                Asset Details
+              </div>
+              <dl class="ict-details-list">
+                <div class="ict-details-item">
+                  <dt>Property No.</dt>
+                  <dd>{{ ictAssociationTarget.PropertyNo || "—" }}</dd>
+                </div>
+                <div class="ict-details-item">
+                  <dt>Description</dt>
+                  <dd>{{ ictAssociationTarget.Description || "—" }}</dd>
+                </div>
+                <div class="ict-details-item">
+                  <dt>Account Title</dt>
+                  <dd>{{ ictAssociationTarget.AccountTitle || "—" }}</dd>
+                </div>
+                <div class="ict-details-item">
+                  <dt>Category</dt>
+                  <dd>{{ ictAssociationTarget.Category || "—" }}</dd>
+                </div>
+                <div class="ict-details-item">
+                  <dt>Subcategory</dt>
+                  <dd>{{ ictAssociationTarget.Subcategory || "—" }}</dd>
+                </div>
+                <div class="ict-details-item">
+                  <dt>Status</dt>
+                  <dd>{{ ictAssociationTarget.Status || "—" }}</dd>
+                </div>
+                <div class="ict-details-item">
+                  <dt>Date Acquired</dt>
+                  <dd>
+                    {{
+                      ictAssociationTarget.DateAcquired
+                        ? formatDate(ictAssociationTarget.DateAcquired)
+                        : "—"
+                    }}
+                  </dd>
+                </div>
+                <div class="ict-details-item">
+                  <dt>Qty</dt>
+                  <dd>{{ ictAssociationTarget.Qty || "—" }}</dd>
+                </div>
+                <div class="ict-details-item">
+                  <dt>Unit Cost</dt>
+                  <dd>{{ formatCurrency(ictAssociationTarget.UnitCost || 0) }}</dd>
+                </div>
+                <div class="ict-details-item">
+                  <dt>Office</dt>
+                  <dd>{{ ictAssociationTarget.Office || "—" }}</dd>
+                </div>
+                <div class="ict-details-item">
+                  <dt>Tag / Serial</dt>
+                  <dd>
+                    <template
+                      v-if="
+                        ictAssociationTarget.AssetTag ||
+                        ictAssociationTarget.SerialNumber
+                      "
+                    >
+                      {{ ictAssociationTarget.AssetTag || "—" }}
+                      <span v-if="ictAssociationTarget.SerialNumber">
+                        / {{ ictAssociationTarget.SerialNumber }}
+                      </span>
+                    </template>
+                    <template v-else>—</template>
+                  </dd>
+                </div>
+              </dl>
+              <div class="ict-linked-summary">
+                <font-awesome-icon icon="link" class="mr-1" />
+                {{ ictAssociationInitialIds.length }} ICT asset(s) currently
+                linked
+              </div>
+            </div>
+          </b-col>
+
+          <!-- Right column: ICT asset selection -->
+          <b-col cols="12" lg="8" class="ict-association-right">
+            <div
+              class="d-flex justify-content-between align-items-center mb-2"
+            >
+              <strong>Select ICT Assets</strong>
+              <b-badge variant="primary"
+                >{{ selectedIctItems.length }} selected</b-badge
+              >
+            </div>
+            <b-form-group label-size="sm" label="Search ICT Assets" class="mb-2">
+              <b-form-input
+                v-model="ictAssociationFilter"
+                type="search"
+                size="sm"
+                placeholder="Type to Search"
+                debounce="500"
+                @input="fetchIctAssociationItems"
+              ></b-form-input>
+            </b-form-group>
+            <b-table
+              :items="filteredIctAssociationItems"
+              :fields="ictAssociationFields"
+              :busy.sync="isIctAssociationBusy"
+              selectable
+              select-mode="multi"
+              show-empty
+              small
+              hover
+              responsive
+            >
+              <template #cell(selected)="row">
+                <b-form-checkbox
+                  v-model="row.item.selected"
+                  @change="toggleIctSelection(row.item)"
+                ></b-form-checkbox>
+              </template>
+              <template #cell(LinkedAsset)="row">
+                <div
+                  v-if="row.item.IsAssociated || row.item.LinkedItemHdrId"
+                  class="linked-asset-cell"
+                >
+                  <b v-if="row.item.LinkedPropertyNo">{{
+                    row.item.LinkedPropertyNo
+                  }}</b>
+                  <div
+                    v-if="row.item.LinkedDescription"
+                    class="linked-description"
+                  >
+                    <small>{{
+                      isLinkedDescriptionExpanded(row.item.ItemIctHdrId)
+                        ? row.item.LinkedDescription
+                        : truncateLinkedDescription(row.item.LinkedDescription)
+                    }}</small>
+                    <b-button
+                      v-if="isLongLinkedDescription(row.item.LinkedDescription)"
+                      variant="link"
+                      size="sm"
+                      class="linked-toggle p-0 ml-1"
+                      @click="toggleLinkedDescription(row.item.ItemIctHdrId)"
+                    >
+                      {{
+                        isLinkedDescriptionExpanded(row.item.ItemIctHdrId)
+                          ? "See less"
+                          : "See more"
+                      }}
+                    </b-button>
+                  </div>
+                </div>
+                <template v-else>—</template>
+              </template>
+              <template #table-busy>
+                <div class="text-center text-secondary my-2">
+                  <b-spinner class="align-middle"></b-spinner>
+                  <strong>&nbsp;Loading...</strong>
+                </div>
+              </template>
+            </b-table>
+          </b-col>
+        </b-row>
+      </b-container>
+
+      <template v-slot:modal-footer>
+        <div>
+          <b-button
+            size="sm"
+            class="greyBtn mr-2"
+            @click="$bvModal.hide('bv-modal-associate-ict')"
+          >
+            Cancel
+          </b-button>
+          <b-button
+            size="sm"
+            class="primaryBtn"
+            :disabled="ictAssociationChanges === 0 || isIctAssociationBusy"
+            @click="confirmIctAssociation"
+          >
+            Save Associations ({{ ictAssociationChanges }})
+          </b-button>
+        </div>
+      </template>
+    </b-modal>
+
+    <!-- ============================================================ -->
     <!-- Main Content                                                 -->
     <!-- ============================================================ -->
     <b-row>
@@ -1492,6 +2063,12 @@
                   @click="activeTab = 'new-pending'"
                 >
                   Incoming Assets
+                </button>
+                <button
+                  :class="['tab-button', { active: activeTab === 'ict' }]"
+                  @click="activeTab = 'ict'"
+                >
+                  ICT Assets
                 </button>
               </div>
             </b-col>
@@ -1568,18 +2145,26 @@
                     class="defaultBtn"
                     size="sm"
                     v-b-tooltip.hover
-                    title="Add new Asset"
-                    @click="$bvModal.show('bv-modal-add-asset')"
+                    :title="
+                      activeTab === 'ict'
+                        ? 'Add new ICT Asset'
+                        : 'Add new Asset'
+                    "
+                    @click="
+                      activeTab === 'ict'
+                        ? openIctAddModal()
+                        : $bvModal.show('bv-modal-add-asset')
+                    "
                   >
                     <font-awesome-icon icon="circle-plus" class="icon" />
-                    Add New Asset
+                    {{ activeTab === "ict" ? "Add New ICT Asset" : "Add New Asset" }}
                   </b-button>
                 </b-col>
               </b-row>
             </b-col>
           </b-row>
 
-          <b-row class="mt-2">
+          <b-row class="mt-2" v-if="activeTab !== 'ict'">
             <b-col
               cols="12"
               class="d-flex justify-content-between align-items-center"
@@ -1598,7 +2183,7 @@
                     variant="success"
                     size="sm"
                     :disabled="isTransferring"
-                    @click="transferSelectedIncoming"
+                    @click="openTransferIncomingConfirm"
                   >
                     <font-awesome-icon icon="arrow-right" class="mr-2" />
                     {{ isTransferring ? "Transferring..." : `Transfer Selected to Assets (${selectedItems.length})` }}
@@ -1654,6 +2239,7 @@
             :sort-desc.sync="sortDesc"
             :sort-direction="sortDirection"
             :busy.sync="isBusy"
+            :tbody-tr-class="getAssetRowClass"
             @row-clicked="onRowClicked"
           >
             <template v-slot:cell(selected)="row">
@@ -1670,11 +2256,25 @@
               </div>
             </template>
             <template v-slot:cell(Category)="row">
-              <b>{{ row.item.Subcategory }}</b
-              ><br />
-              <small>{{
-                row.item.Category ? `(${row.item.Category})` : ""
-              }}</small>
+              <div class="d-flex align-items-center flex-wrap">
+                <span>
+                  <b>{{ row.item.Subcategory || "—" }}</b>
+                  <br />
+                  <small>{{
+                    row.item.Category ? `(${row.item.Category})` : ""
+                  }}</small>
+                </span>
+                <b-badge
+                  v-if="isMissingAssetSubcategory(row.item)"
+                  v-b-tooltip.hover
+                  title="This asset needs a Subcategory value"
+                  variant="warning"
+                  class="ml-1 subcategory-warning-badge"
+                >
+                  <font-awesome-icon icon="circle-exclamation" class="mr-1" />
+                  Needs Subcategory
+                </b-badge>
+              </div>
             </template>
             <template v-slot:cell(AccountTitle)="row">
               <b>{{ row.item.AccountCode }}</b
@@ -1695,6 +2295,12 @@
                 >
               </template>
             </template>
+            <template v-slot:cell(DateAcquired)="row">
+              {{ formatDate(row.item.DateAcquired) }}
+            </template>
+            <template v-slot:cell(DateDeployed)="row">
+              {{ formatDate(row.item.DateDeployed) }}
+            </template>
             <template v-slot:cell(IsAssigned)="row">
               <b-form-checkbox
                 v-model="row.item.IsAssigned"
@@ -1704,6 +2310,7 @@
               ></b-form-checkbox>
             </template>
             <template v-slot:cell(actions)="row">
+              <template v-if="activeTab !== 'ict'">
               <b-dropdown class="dropdownBtn" right variant="link" no-caret>
                 <template #button-content>
                   <font-awesome-icon icon="bars" />
@@ -1735,8 +2342,27 @@
                       small
                     />View Maintenance
                   </b-dropdown-item-button>
+                  <b-dropdown-item-button @click="openIctAssociationModal(row)">
+                    <font-awesome-icon
+                      icon="link"
+                      class="viewIcon mr-2"
+                      small
+                    />Associate ICT Asset
+                  </b-dropdown-item-button>
                 </template>
               </b-dropdown>
+              </template>
+              <b-button
+                v-else
+                size="sm"
+                variant="link"
+                class="p-0"
+                v-b-tooltip.hover
+                title="Edit ICT Asset"
+                @click="openIctEditModal(row)"
+              >
+                <font-awesome-icon icon="pen-to-square" class="viewIcon" />
+              </b-button>
             </template>
             <template v-slot:table-caption>
               <b-row align-h="end">
@@ -1799,6 +2425,14 @@ export default {
       perPage: 10,
       isBusy: false,
       isTransferring: false,
+      isIctAssociationBusy: false,
+      ictAssociationTarget: null,
+      ictAssociationItems: [],
+      selectedIctItems: [],
+      ictAssociationInitialIds: [],
+      ictAssociationFilter: "",
+      expandedLinkedDescriptions: {},
+      linkedDescriptionLimit: 60,
       sortDesc: false,
       sortDirection: "asc",
       sortBy: "PropertyNo",
@@ -1895,7 +2529,10 @@ export default {
         PropertyNo: "",
       },
       assetDetails: [],
+      associatedIctAssets: [],
+      isAssociatedIctBusy: false,
       assetList: [],
+      ictAssetList: [],
       assignmentDetails: [],
       unitOptions: [],
       employeeOptions: [],
@@ -1951,6 +2588,27 @@ export default {
       assetSubcategoryOptions: [],
       departmentOptions: [],
       isEditMode: false,
+      ictInfo: {
+        status: "Serviceable",
+        ictAccount: null,
+        ictCategory: null,
+        ictSubcategory: null,
+        ictUnit: null,
+        ictDepartment: null,
+        dateAcquired: "",
+        description: "",
+        qty: 1,
+        cost: null,
+        remarks: "",
+        tag: "",
+        model: "",
+        serialNumber: "",
+        dateDeployed: "",
+        itemIctHdrId: null,
+        itemIctDtlId: null,
+      },
+      isIctEditMode: false,
+      isIctSaving: false,
       // Additional Details Modal Data
       additionalDetails: {
         supplier: null,
@@ -1997,6 +2655,7 @@ export default {
 
   computed: {
     tableFields() {
+      if (this.activeTab === "ict") return this.ictFields;
       if (this.activeTab !== "new-pending") return this.fields;
       return this.fields
         .filter((field) => field.key !== "IsAssigned")
@@ -2006,20 +2665,57 @@ export default {
             : field
         );
     },
+    ictFields() {
+      return [
+        { key: "Description", label: "Description", sortable: true, class: "text-left" },
+        { key: "AccountTitle", label: "Account", sortable: true, class: "text-left" },
+        { key: "Category", label: "Subcategory", sortable: true, class: "text-left" },
+        { key: "Tag", label: "Tag", sortable: true, class: "text-left" },
+        { key: "Model", label: "Model", sortable: true, class: "text-left" },
+        { key: "SerialNumber", label: "Serial No.", sortable: true, class: "text-left" },
+        { key: "DateAcquired", label: "Date Acquired", sortable: true, class: "text-left" },
+        { key: "DateDeployed", label: "Date Deployed", sortable: true, class: "text-left" },
+        { key: "Qty", label: "Qty", sortable: true, class: "text-center" },
+        { key: "UnitCost", label: "Unit Cost", sortable: true, class: "text-right" },
+        { key: "TotalCost", label: "Total Cost", sortable: true, class: "text-right" },
+        { key: "Status", label: "Status", sortable: true, class: "text-left" },
+        { key: "actions", label: "", class: "text-center" },
+      ];
+    },
+    associatedIctFields() {
+      return [
+        { key: "Description", label: "Description", sortable: true, class: "text-left" },
+        { key: "AccountTitle", label: "Account", sortable: true, class: "text-left" },
+        { key: "Category", label: "Category", sortable: true, class: "text-left" },
+        { key: "Subcategory", label: "Subcategory", sortable: true, class: "text-left" },
+        { key: "Tag", label: "Tag", sortable: true, class: "text-left" },
+        { key: "Model", label: "Model", sortable: true, class: "text-left" },
+        { key: "SerialNumber", label: "Serial No.", sortable: true, class: "text-left" },
+        { key: "DateAcquired", label: "Date Acquired", sortable: true, class: "text-left" },
+        { key: "DateDeployed", label: "Date Deployed", sortable: true, class: "text-left" },
+        { key: "Status", label: "Status", sortable: true, class: "text-left" },
+      ];
+    },
     filteredItems() {
-      let items = this.assetList.filter(
-        (item) =>
-          !item.IncomingAssetId ||
-          !this.encodedIncomingIds.includes(item.IncomingAssetId)
-      );
+      let items;
 
-      // Apply tab filter first
-      if (this.activeTab === "new-pending") {
-        items = items.filter(
+      if (this.activeTab === "ict") {
+        items = [...this.ictAssetList];
+      } else {
+        items = this.assetList.filter(
           (item) =>
-            item.Status?.toLowerCase() === "new" ||
-            item.Status?.toLowerCase() === "pending"
+            !item.IncomingAssetId ||
+            !this.encodedIncomingIds.includes(item.IncomingAssetId)
         );
+
+        // Apply tab filter first
+        if (this.activeTab === "new-pending") {
+          items = items.filter(
+            (item) =>
+              item.Status?.toLowerCase() === "new" ||
+              item.Status?.toLowerCase() === "pending"
+          );
+        }
       }
 
       // Apply search filter
@@ -2033,8 +2729,12 @@ export default {
             item.OfficeName?.toLowerCase().includes(searchLower) ||
             item.Status?.toLowerCase().includes(searchLower) ||
             item.AssetTag?.toString().toLowerCase().includes(searchLower) ||
+            item.Tag?.toString().toLowerCase().includes(searchLower) ||
             item.SerialNumber?.toString().toLowerCase().includes(searchLower) ||
-            item.Model?.toString().toLowerCase().includes(searchLower)
+            item.Model?.toString().toLowerCase().includes(searchLower) ||
+            item.AccountCode?.toString().toLowerCase().includes(searchLower) ||
+            item.Category?.toLowerCase().includes(searchLower) ||
+            item.Subcategory?.toLowerCase().includes(searchLower)
           );
         });
       }
@@ -2048,12 +2748,40 @@ export default {
           (item) => item.AccountTitle === this.accountFilter
         );
       }
-      if (this.departmentFilter) {
+      if (this.departmentFilter && this.activeTab !== "ict") {
         items = items.filter(
           (item) => item.OfficeName === this.departmentFilter
         );
       }
       return items;
+    },
+    ictAssociationFields() {
+      return [
+        { key: "selected", label: "", thStyle: { width: "5%" } },
+        { key: "Description", label: "Description", sortable: true },
+        { key: "AccountTitle", label: "Account", sortable: true },
+        { key: "Category", label: "Category", sortable: true },
+        { key: "Tag", label: "Tag", sortable: true },
+        { key: "SerialNumber", label: "Serial No.", sortable: true },
+        { key: "LinkedAsset", label: "Currently Linked To", sortable: true },
+      ];
+    },
+    ictAssociationChanges() {
+      const current = new Set(this.selectedIctItems.map((item) => item.ItemIctHdrId));
+      const initial = new Set(this.ictAssociationInitialIds);
+      let changes = 0;
+      current.forEach((id) => { if (!initial.has(id)) changes += 1; });
+      initial.forEach((id) => { if (!current.has(id)) changes += 1; });
+      return changes;
+    },
+    filteredIctAssociationItems() {
+      const text = String(this.ictAssociationFilter || "").toLowerCase().trim();
+      if (!text) return this.ictAssociationItems;
+      return this.ictAssociationItems.filter((item) =>
+        [item.Description, item.AccountTitle, item.Category, item.Tag, item.SerialNumber,
+         item.LinkedPropertyNo, item.LinkedDescription]
+          .some((value) => String(value || "").toLowerCase().includes(text))
+      );
     },
     paginatedItems() {
       const start = (this.currentPage - 1) * this.perPage;
@@ -2141,6 +2869,7 @@ export default {
       this.currentPage = 1;
       this.selectedItems = [];
       this.selectAll = false;
+      this.sortBy = this.activeTab === "ict" ? "Description" : "PropertyNo";
       this.getAllAssets();
     },
     statusFilter() {
@@ -2186,6 +2915,22 @@ export default {
         }
       },
       deep: true,
+    },
+    "ictInfo.ictAccount"(newValue) {
+      this.ictInfo.ictCategory = null;
+      this.ictInfo.ictSubcategory = null;
+      this.assetCategoryOptions = [];
+      this.assetSubcategoryOptions = [];
+      if (newValue) {
+        this.getCategories(newValue);
+      }
+    },
+    "ictInfo.ictCategory"(newValue) {
+      this.ictInfo.ictSubcategory = null;
+      this.assetSubcategoryOptions = [];
+      if (newValue) {
+        this.getSubcategories(newValue, this.isIctEditMode);
+      }
     },
     "assetInfo.sameAsActualUser"(newValue) {
       if (newValue) {
@@ -2345,14 +3090,15 @@ export default {
         console.error("Failed to load accounts", error);
       }
     },
-    async getCategories() {
-      if (!this.assetInfo.assetAccount) {
+    async getCategories(accountId = null) {
+      const targetAccountId = accountId || this.assetInfo.assetAccount;
+      if (!targetAccountId) {
         this.assetCategoryOptions = [];
         return;
       }
       try {
         const res = await this.$axios.get(
-          `${this.$axios.defaults.baseURL}/admin/SMS/get-account-category?RefAccountId=${this.assetInfo.assetAccount}`
+          `${this.$axios.defaults.baseURL}/admin/SMS/get-account-category?RefAccountId=${targetAccountId}`
         );
         this.assetCategoryOptions = res.data
           .map((c) => ({
@@ -2364,7 +3110,7 @@ export default {
         console.error("Failed to load categories", error);
       }
     },
-    async getSubcategories(categoryId = null) {
+    async getSubcategories(categoryId = null, isEdit = this.isEditMode) {
       const targetCategoryId =
         categoryId ||
         this.assetInfo.assetCategory?.value ||
@@ -2375,7 +3121,7 @@ export default {
       }
       try {
         let url;
-        if (!this.isEditMode) {
+        if (!isEdit) {
           // When adding a new asset, use the get-asset endpoint
           url = `${this.$axios.defaults.baseURL}/file-maintenance/subcategory/get-asset?SubcategoryId=0`;
         } else {
@@ -2515,13 +3261,46 @@ export default {
     isIncoming(item) {
       return !!item && (!!item.IncomingAssetId || this.activeTab === "new-pending");
     },
+    isIctAsset(item) {
+      if (!item) return false;
+      const normalize = (value) =>
+        String(value || "").toLowerCase().replace(/\s+/g, " ").trim();
+      const account = normalize(item.AccountTitle);
+      const category = normalize(item.Category);
+      const subcategory = normalize(item.Subcategory);
+      return (
+        account.includes("information and communication technology") ||
+        category.includes("ict") ||
+        subcategory.includes("ict")
+      );
+    },
+    isMissingAssetSubcategory(item) {
+      if (this.activeTab !== "all" || !item) return false;
+
+      const subcategoryId = Number(item.SubcategoryId);
+      const hasSubcategoryId =
+        Number.isFinite(subcategoryId) && subcategoryId > 0;
+      const hasSubcategoryLabel = String(item.Subcategory || "").trim() !== "";
+
+      return !hasSubcategoryId || !hasSubcategoryLabel;
+    },
+    getAssetRowClass(item, type) {
+      if (type !== "row") return "";
+      return this.isMissingAssetSubcategory(item)
+        ? "row-needs-subcategory"
+        : "";
+    },
     async getAllAssets() {
       this.isBusy = true;
       this.showLoading = true;
       try {
         const base = this.$axios.defaults.baseURL;
         let url;
-        if (this.activeTab === "new-pending") {
+        if (this.activeTab === "ict") {
+          url = `${base}/items/get-ict-assets?text=${encodeURIComponent(
+            this.filter || ""
+          )}`;
+        } else if (this.activeTab === "new-pending") {
           url = `${base}/items/get-incoming-assets?text=${encodeURIComponent(
             this.filter || ""
           )}`;
@@ -2532,7 +3311,11 @@ export default {
           if (this.accountFilter) url += `&accountTitle=${this.accountFilter}`;
         }
         const res = await this.$axios.get(url);
-        this.assetList = res.data || [];
+        if (this.activeTab === "ict") {
+          this.ictAssetList = res.data || [];
+        } else {
+          this.assetList = res.data || [];
+        }
       } catch (error) {
         console.error("Failed to load Assets", error);
         this.showAlert("Failed to load Assets", "danger");
@@ -2542,8 +3325,323 @@ export default {
       }
     },
 
+    // ── ICT asset add / edit ───────────────────────────────────────────────
+    resetIctForm() {
+      this.ictInfo = {
+        status: "Serviceable",
+        ictAccount: null,
+        ictCategory: null,
+        ictSubcategory: null,
+        ictUnit: null,
+        ictDepartment: null,
+        dateAcquired: "",
+        description: "",
+        qty: 1,
+        cost: null,
+        remarks: "",
+        tag: "",
+        model: "",
+        serialNumber: "",
+        dateDeployed: "",
+        itemIctHdrId: null,
+        itemIctDtlId: null,
+      };
+      this.isIctEditMode = false;
+    },
+    formatIctCost(value) {
+      let cleanValue = String(value || "").replace(/[^0-9.]/g, "");
+      const parts = cleanValue.split(".");
+      if (parts.length > 2) {
+        cleanValue = parts[0] + "." + parts.slice(1).join("");
+      }
+      if (cleanValue) {
+        const numValue = parseFloat(cleanValue);
+        if (!isNaN(numValue)) {
+          this.ictInfo.cost = new Intl.NumberFormat("en-PH", {
+            style: "decimal",
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          }).format(numValue);
+        }
+      } else {
+        this.ictInfo.cost = "";
+      }
+    },
+    async openIctAddModal() {
+      this.resetIctForm();
+      this.isIctSaving = false;
+      await this.getSubcategories(null, false);
+      this.$bvModal.show("bv-modal-ict-asset");
+    },
+    async openIctEditModal(row) {
+      const item = row.item;
+      if (!item || !item.ItemIctHdrId) return;
+
+      this.resetIctForm();
+      this.isIctEditMode = true;
+      this.ictInfo = {
+        ...this.ictInfo,
+        status: this.getStatusText(item.StatusId),
+        ictAccount: item.RefAccountId || null,
+        ictUnit: item.RefUnitId || null,
+        ictDepartment: item.FuncPerOfficeId || null,
+        dateAcquired: item.DateAcquired
+          ? String(item.DateAcquired).split("T")[0]
+          : "",
+        description: item.Description || "",
+        qty: item.Qty || 1,
+        cost: this.formatCurrency(item.UnitCost),
+        remarks: item.Remarks || "",
+        tag: item.Tag || "",
+        model: item.Model || "",
+        serialNumber: item.SerialNumber || "",
+        dateDeployed: item.DateDeployed
+          ? String(item.DateDeployed).split("T")[0]
+          : "",
+        itemIctHdrId: item.ItemIctHdrId,
+        itemIctDtlId: item.ItemIctDtlId || null,
+      };
+
+      await this.getCategories(item.RefAccountId);
+      const categoryOption = this.assetCategoryOptions.find(
+        (option) => option.value === item.RefCategoryId
+      );
+      this.ictInfo.ictCategory = categoryOption ? categoryOption.value : null;
+
+      await this.getSubcategories(item.RefCategoryId || null, true);
+      const subcategoryOption = this.assetSubcategoryOptions.find(
+        (option) => option.value === item.SubcategoryId
+      );
+      this.ictInfo.ictSubcategory = subcategoryOption
+        ? subcategoryOption.value
+        : null;
+
+      this.$bvModal.show("bv-modal-ict-asset");
+    },
+    async saveIctAsset() {
+      if (!this.ictInfo.description) {
+        this.showAlert("Description is required.", "warning");
+        return;
+      }
+      if (!this.ictInfo.ictAccount || !this.ictInfo.ictSubcategory) {
+        this.showAlert("Account and Subcategory are required.", "warning");
+        return;
+      }
+
+      this.isIctSaving = true;
+      try {
+        const payload = {
+          RefAccountId: this.ictInfo.ictAccount,
+          RefCategoryId:
+            this.ictInfo.ictCategory?.value || this.ictInfo.ictCategory || null,
+          SubcategoryId:
+            this.ictInfo.ictSubcategory?.value || this.ictInfo.ictSubcategory,
+          FuncPerOfficeId: this.ictInfo.ictDepartment || null,
+          DateAcquired: this.ictInfo.dateAcquired || null,
+          Description: this.ictInfo.description,
+          Qty: this.ictInfo.qty || 1,
+          UnitId: this.ictInfo.ictUnit || null,
+          UnitCost: this.ictInfo.cost || 0,
+          StatusId: this.getStatusId(this.ictInfo.status),
+          Remarks: this.ictInfo.remarks || null,
+          Tag: this.ictInfo.tag || null,
+          Model: this.ictInfo.model || null,
+          SerialNumber: this.ictInfo.serialNumber || null,
+          DateDeployed: this.ictInfo.dateDeployed || null,
+          ItemIctDtlId: this.ictInfo.itemIctDtlId || null,
+          CreatedBy: localStorage.id,
+          UpdatedBy: localStorage.id,
+        };
+
+        const base = this.$axios.defaults.baseURL;
+        if (this.isIctEditMode) {
+          await this.$axios.put(
+            `${base}/items/update-ict-asset/${this.ictInfo.itemIctHdrId}`,
+            payload
+          );
+          this.showAlert("ICT asset updated successfully!", "success");
+        } else {
+          await this.$axios.post(`${base}/items/insert-ict-asset`, payload);
+          this.showAlert("ICT asset saved successfully!", "success");
+        }
+
+        this.$bvModal.hide("bv-modal-ict-asset");
+        this.resetIctForm();
+        await this.getAllAssets();
+      } catch (error) {
+        console.error("Failed to save ICT asset", error);
+        this.showAlert(
+          error.response?.data?.error || "Failed to save ICT asset",
+          "danger"
+        );
+      } finally {
+        this.isIctSaving = false;
+      }
+    },
+
+    // ── ICT association ────────────────────────────────────────────────────
+    async openIctAssociationModal(row) {
+      this.ictAssociationTarget = row.item;
+      this.ictAssociationFilter = "";
+      this.selectedIctItems = [];
+      this.ictAssociationInitialIds = [];
+      this.expandedLinkedDescriptions = {};
+      await this.fetchIctAssociationItems();
+      this.$bvModal.show("bv-modal-associate-ict");
+    },
+    async fetchIctAssociationItems() {
+      if (!this.ictAssociationTarget) return;
+      this.isIctAssociationBusy = true;
+      try {
+        const base = this.$axios.defaults.baseURL;
+        const res = await this.$axios.get(
+          `${base}/items/get-ict-assets-for-association?ItemHdrId=${this.ictAssociationTarget.ItemHdrId}&text=${encodeURIComponent(
+            this.ictAssociationFilter || ""
+          )}`
+        );
+        const targetItemHdrId = Number(this.ictAssociationTarget.ItemHdrId);
+        this.ictAssociationItems = (res.data || [])
+          .filter((item) => {
+            const linkedItemHdrId = Number(item.LinkedItemHdrId);
+            return !linkedItemHdrId || linkedItemHdrId === targetItemHdrId;
+          })
+          .map((item) => ({
+            ...item,
+            selected: !!item.IsAssociated,
+          }));
+        this.ictAssociationInitialIds = this.ictAssociationItems
+          .filter((item) => item.IsAssociated)
+          .map((item) => item.ItemIctHdrId);
+        this.selectedIctItems = this.ictAssociationItems.filter(
+          (item) => item.selected
+        );
+      } catch (error) {
+        console.error("Failed to load ICT assets", error);
+        this.showAlert("Failed to load ICT assets", "danger");
+      } finally {
+        this.isIctAssociationBusy = false;
+      }
+    },
+    toggleIctSelection(item) {
+      if (item.selected) {
+        if (!this.selectedIctItems.find((s) => s.ItemIctHdrId === item.ItemIctHdrId)) {
+          this.selectedIctItems.push(item);
+        }
+      } else {
+        this.selectedIctItems = this.selectedIctItems.filter(
+          (s) => s.ItemIctHdrId !== item.ItemIctHdrId
+        );
+      }
+    },
+    async confirmIctAssociation() {
+      if (!this.ictAssociationTarget || !this.ictAssociationTarget.ItemHdrId) {
+        this.showAlert("No All Asset record selected.", "warning");
+        return;
+      }
+      if (this.ictAssociationChanges === 0) {
+        this.showAlert("No association changes to save.", "warning");
+        return;
+      }
+
+      const current = new Set(
+        this.selectedIctItems.map((item) => item.ItemIctHdrId)
+      );
+      const initial = new Set(this.ictAssociationInitialIds);
+      const toAssociate = [...current].filter((id) => !initial.has(id));
+      const toUnassociate = [...initial].filter((id) => !current.has(id));
+
+      this.isIctAssociationBusy = true;
+      try {
+        const base = this.$axios.defaults.baseURL;
+        const payload = {
+          item_hdr_id: this.ictAssociationTarget.ItemHdrId,
+          UpdatedBy: localStorage.id,
+        };
+        let associatedCount = 0;
+        let unassociatedCount = 0;
+
+        if (toAssociate.length > 0) {
+          const res = await this.$axios.post(
+            `${base}/items/associate-ict-assets`,
+            { ...payload, itemIctHdrIds: toAssociate }
+          );
+          associatedCount = res.data?.associatedCount || toAssociate.length;
+        }
+        if (toUnassociate.length > 0) {
+          const res = await this.$axios.post(
+            `${base}/items/unassociate-ict-assets`,
+            { ...payload, itemIctHdrIds: toUnassociate }
+          );
+          unassociatedCount = res.data?.unassociatedCount || toUnassociate.length;
+        }
+
+        this.showAlert(
+          `${associatedCount} ICT asset(s) associated, ${unassociatedCount} unassociated.`,
+          "success"
+        );
+        this.$bvModal.hide("bv-modal-associate-ict");
+        this.selectedIctItems = [];
+        this.ictAssociationInitialIds = [];
+        this.ictAssociationTarget = null;
+        await this.getAllAssets();
+      } catch (error) {
+        console.error("Failed to save ICT asset associations", error);
+        this.showAlert(
+          error.response?.data?.error || "Failed to save ICT asset associations",
+          "danger"
+        );
+      } finally {
+        this.isIctAssociationBusy = false;
+      }
+    },
+
+    // ── Currently Linked To text toggle ───────────────────────────────────
+    isLinkedDescriptionExpanded(id) {
+      return !!this.expandedLinkedDescriptions[id];
+    },
+    toggleLinkedDescription(id) {
+      this.$set(
+        this.expandedLinkedDescriptions,
+        id,
+        !this.expandedLinkedDescriptions[id]
+      );
+    },
+    isLongLinkedDescription(text) {
+      return String(text || "").length > this.linkedDescriptionLimit;
+    },
+    truncateLinkedDescription(text) {
+      const value = String(text || "");
+      if (value.length <= this.linkedDescriptionLimit) return value;
+      return `${value.slice(0, this.linkedDescriptionLimit).trimEnd()}…`;
+    },
+
     // ── Row / Modal actions ────────────────────────────────────────────────
+    formatDate(value) {
+      if (!value) return "";
+      return moment(value).format("YYYY-MM-DD");
+    },
+    async fetchAssociatedIctAssets(itemHdrId) {
+      this.associatedIctAssets = [];
+      if (!itemHdrId) return;
+      this.isAssociatedIctBusy = true;
+      try {
+        const res = await this.$axios.get(
+          `${
+            this.$axios.defaults.baseURL
+          }/items/get-ict-assets?ItemHdrId=${itemHdrId}&text=`
+        );
+        this.associatedIctAssets = res.data || [];
+      } catch (error) {
+        console.error("Failed to load associated ICT assets", error);
+      } finally {
+        this.isAssociatedIctBusy = false;
+      }
+    },
+    openAssociatedIctModal() {
+      this.$bvModal.show("bv-modal-associated-ict");
+    },
     async onRowClicked(item) {
+      if (this.activeTab === "ict") return;
       if (this.isIncoming(item)) return;
       if (item) {
         try {
@@ -2553,6 +3651,8 @@ export default {
           );
           this.assetDetails = res.data;
           console.log("Fetched asset details:", this.assetDetails);
+
+          await this.fetchAssociatedIctAssets(item.ItemHdrId);
 
           // Reset all panels
           this.showUnassignPanel = false;
@@ -2953,6 +4053,21 @@ export default {
       this.selectedItems = value ? [...this.paginatedItems] : [];
     },
 
+    openTransferIncomingConfirm() {
+      if (this.selectedItems.length === 0) {
+        this.$bvToast.toast("Please select at least one incoming asset", {
+          title: "Warning",
+          variant: "warning",
+          solid: true,
+        });
+        return;
+      }
+      this.$bvModal.show("bv-modal-confirm-transfer-incoming");
+    },
+    async confirmTransferIncoming() {
+      this.$bvModal.hide("bv-modal-confirm-transfer-incoming");
+      await this.transferSelectedIncoming();
+    },
     async transferSelectedIncoming() {
       if (this.selectedItems.length === 0) {
         this.$bvToast.toast("Please select at least one incoming asset", {
@@ -3189,6 +4304,7 @@ export default {
     },
     async closeModalView() {
       this.$refs.assetTable.clearSelected();
+      this.associatedIctAssets = [];
       this.$bvModal.hide("bv-modal-asset-details");
     },
 
@@ -3447,5 +4563,121 @@ export default {
 .tab-button.active {
   color: #008ed8;
   border-bottom-color: #008ed8;
+}
+
+/* Confirm transfer modal */
+.transfer-confirm-list {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* Associate ICT Assets - two column layout */
+.ict-association-left {
+  border-right: 1px solid #e9ecef;
+}
+
+.ict-details-card {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 14px 16px;
+  height: 100%;
+}
+
+.ict-details-header {
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0b345f;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.ict-details-list {
+  margin: 0;
+}
+
+.ict-details-item {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+}
+
+.ict-details-item dt {
+  flex: 0 0 105px;
+  color: #6c757d;
+  font-weight: 600;
+  margin: 0;
+}
+
+.ict-details-item dd {
+  flex: 1;
+  min-width: 0;
+  color: #212529;
+  margin: 0;
+  word-break: break-word;
+}
+
+.ict-linked-summary {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #dee2e6;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #0b345f;
+}
+
+.ict-association-right {
+  min-width: 0;
+}
+
+@media (max-width: 991.98px) {
+  .ict-association-left {
+    border-right: 0;
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+  }
+}
+
+/* Associate ICT Assets - Currently Linked To column */
+.linked-asset-cell {
+  max-width: 280px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.linked-description {
+  line-height: 1.35;
+}
+
+.linked-toggle {
+  font-size: 11px;
+  line-height: 1;
+  text-decoration: underline;
+  vertical-align: baseline;
+}
+</style>
+
+<style>
+/* All Assets - rows needing a Subcategory value */
+.row-needs-subcategory,
+.row-needs-subcategory > td {
+  background-color: #fff3cd !important;
+}
+
+.row-needs-subcategory > td:first-child {
+  box-shadow: inset 4px 0 0 #f0ad4e;
+}
+
+.subcategory-warning-badge {
+  font-size: 10px;
+  white-space: nowrap;
 }
 </style>

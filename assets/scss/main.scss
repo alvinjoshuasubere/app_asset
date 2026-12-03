@@ -53,6 +53,7 @@ $colView_H: #1e4e5f;
 @import "customs/customAssets";
 @import "customs/customSelect";
 @import "customs/customDashboard";
+// Consolidated UI improvements are imported last, after legacy component styles.
 
 //COMPONENTS
 @import "components/addingContainer";
@@ -197,3 +198,6 @@ input[type="button"] {
     outline-style: none;
   }
 }
+
+// Asset Management System design refresh
+@import "customs/aimsRefresh";

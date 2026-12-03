@@ -12,7 +12,7 @@
           </nav>
           <b-card class="cardProfile mainContent">
             <b-row>
-              <b-col cols="6">
+              <b-col cols="12" md="6">
                 <b-form-group
                   label-size="md"
                   label-for="filterEmpInput"
@@ -41,7 +41,7 @@
                 </b-form-group>
               </b-col>
 
-              <b-col cols="3" class="d-flex align-items-end">
+              <b-col cols="6" md="3" class="d-flex align-items-end">
                 <div class="d-flex">
                   <!-- <b-dropdown
                     id="statusDropdown"
@@ -81,7 +81,7 @@
 
               <!-- Right: Create New MTOP -->
               <b-col
-                cols="3"
+                cols="6" md="3"
                 class="d-flex align-items-end justify-content-end"
               >
                 <b-button
@@ -100,7 +100,7 @@
             <!-- table employees -->
             <b-table
               id="empTable"
-              class="tableAsset my-3 mx-3"
+              class="tableAsset my-3"
               style="font-size: 12px"
               head-variant="light"
               show-empty
@@ -363,7 +363,7 @@ export default {
         {
           key: "actions",
           label: "Actions",
-          sortable: true,
+          sortable: false,
           class: "text-center",
           thStyle: { width: "10%" },
           tdStyle: { width: "10%" },
@@ -373,8 +373,11 @@ export default {
   },
   computed: {
     filteredItems() {
-      let items = this.manufacturersList;
-      return items;
+      const query = (this.filter || "").trim().toLowerCase();
+      if (!query) return this.manufacturersList;
+      return this.manufacturersList.filter(item =>
+        String(item.manufacturer_name || "").toLowerCase().includes(query)
+      );
     },
 
     paginatedItems() {
@@ -400,11 +403,8 @@ export default {
     },
   },
   watch: {
-    filter: {
-      handler() {
-        this.getManufacturers();
-      },
-      immediate: true,
+    filter() {
+      this.currentPage = 1;
     },
   },
   async mounted() {
@@ -416,13 +416,10 @@ export default {
       this.showLoading = true;
       try {
         const res = await this.$axios.get(
-          `${
-            this.$axios.defaults.baseURL
-          }/file-maintenance/manufacturers/get-all?manufacturer=${
-            this.filter || ""
-          }&isActive=${this.isActive}`
+          `${this.$axios.defaults.baseURL}/file-maintenance/manufacturers/get-all?manufacturer=&isActive=${this.isActive}`
         );
         this.manufacturersList = res.data || [];
+        this.currentPage = 1;
       } catch (error) {
         console.error("Failed to load Manufacturers", error);
         this.alert = {
@@ -524,6 +521,7 @@ export default {
     },
     clearFilter() {
       this.filter = "";
+      this.currentPage = 1;
       this.getManufacturers();
     },
   },

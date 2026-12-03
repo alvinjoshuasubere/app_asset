@@ -18,16 +18,19 @@
         <div class="brand-content">
           <img class="brand-logo" src="/city_logo.png" alt="City of Koronadal logo" />
           <p class="brand-eyebrow">City Government of Koronadal</p>
-          <h1 class="brand-title">Asset and Inventory<br />Management System</h1>
-         
-         
+          <div class="brand-system-mark"><font-awesome-icon icon="boxes-stacked" /> AIMS · Asset Registry</div>
+          <h1 class="brand-title">Asset Management<br />System</h1>
+          <p class="brand-copy">A central workspace for government property, inventory, asset assignments, and accountability.</p>
+          <div class="brand-features"><span><font-awesome-icon icon="check-circle" /> Asset records</span><span><font-awesome-icon icon="check-circle" /> Inventory tracking</span><span><font-awesome-icon icon="check-circle" /> Property accountability</span></div>
         </div>
       </section>
 
       <section class="form-panel">
         <div class="form-card">
           <div class="form-header">
-            <h2 class="form-title">Login</h2>
+            <p class="form-eyebrow">Authorized personnel only</p>
+            <h2 class="form-title">Welcome back</h2>
+            <p class="form-subtitle">Sign in to manage your asset records.</p>
           </div>
 
           <div class="form-body">
@@ -64,15 +67,12 @@
               </button>
             </div>
 
-            <button class="login-btn" @click="login()">
-              <span>Sign In</span>
+            <button class="login-btn" type="button" :disabled="isLoggingIn" @click="login()">
+              <span>{{ isLoggingIn ? "Signing in..." : "Sign in to AIMS" }}</span>
               <font-awesome-icon icon="arrow-right" class="btn-arrow" />
             </button>
 
-            <p class="login-hint">
-              <font-awesome-icon icon="info-circle" class="hint-icon" />
-              Default password is <strong>1234</strong>
-            </p>
+            <p class="login-hint"><font-awesome-icon icon="lock" class="hint-icon" /> Secure access for authorized City Government personnel.</p>
           </div>
 
           <div class="login-footer">
@@ -90,6 +90,7 @@ export default {
   data() {
     return {
       pass: false,
+      isLoggingIn: false,
       icn: "eye-slash",
       inpType: "password",
       user: {
@@ -125,6 +126,12 @@ export default {
     },
 
     async login() {
+      if (this.isLoggingIn) return;
+      if (!this.user.username.trim() || !this.user.pass) {
+        this.showAlert("Enter your username and password.", "warning");
+        return;
+      }
+      this.isLoggingIn = true;
       try {
         const res = await axios({
           method: "PUT",
@@ -190,6 +197,8 @@ export default {
           );
         }
         console.error("Login error:", error);
+      } finally {
+        this.isLoggingIn = false;
       }
     },
 
@@ -227,10 +236,10 @@ $success: #059669;
 }
 
 .login-shell {
-  width: min(980px, 100%);
-  min-height: 600px;
+  width: min(1100px, 100%);
+  min-height: 630px;
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: 1.07fr 0.93fr;
   background: #fff;
   border-radius: 20px;
   overflow: hidden;
@@ -249,7 +258,7 @@ $success: #059669;
 .brand-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg, rgba(8, 36, 63, 0.88) 0%, rgba(11, 52, 95, 0.78) 55%, rgba(11, 52, 95, 0.92) 100%);
+  background: linear-gradient(155deg, rgba(5, 29, 59, 0.95) 0%, rgba(10, 52, 95, 0.86) 58%, rgba(8, 36, 63, 0.92) 100%);
 }
 
 .brand-content {
@@ -445,6 +454,7 @@ $success: #059669;
     filter: saturate(1.03);
   }
   &:active { transform: translateY(0); }
+  &:disabled { opacity: .7; cursor: wait; transform: none; }
   .btn-arrow { font-size: 13px; transition: transform 0.2s ease; }
   &:hover .btn-arrow { transform: translateX(3px); }
 }
@@ -508,6 +518,14 @@ $success: #059669;
 @keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes toastOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-10px); } }
 
+.brand-system-mark { display: inline-flex; align-items: center; gap: 10px; padding: 9px 13px; margin: 4px 0 22px; border: 1px solid rgba(255,255,255,.24); border-radius: 8px; background: rgba(255,255,255,.10); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.brand-features { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 28px; font-size: 12px; color: #eef5ff; }
+.brand-features span { display: inline-flex; align-items: center; gap: 7px; }
+.brand-features svg { color: #f4c542; }
+.login-page .field-label { display: block; text-align: left; }
+.login-page button { color: inherit; }
+.login-page .login-btn, .login-page .login-toast button { color: #fff; }
+.login-page .login-input { padding: 14px 12px !important; }
 @media (max-width: 900px) {
   .login-shell { grid-template-columns: 1fr; min-height: auto; }
   .brand-panel { min-height: 280px; padding: 32px; align-items: flex-end; }

@@ -114,7 +114,7 @@
           <div class="asset-details-header">
             <div>
               <p class="property-no mb-1">{{ assetDetails.PropertyNo || "—" }}</p>
-              <h5 class="asset-title mb-1">{{ assetDetails.Description || "—" }}</h5>
+              <p class="asset-description-secondary mb-1">{{ assetDetails.Description || "—" }}</p>
               <span class="text-muted small">{{ assetDetails.Office || "No office assigned" }}</span>
             </div>
             <b-badge variant="primary" class="date-badge">
@@ -2203,14 +2203,25 @@
               </div>
             </template>
             
+            <template v-slot:cell(Description)="row">
+              <div class="asset-secondary">{{ row.item.Description || "—" }}</div>
+              <div v-if="activeTab === 'ict' && row.item.Model" class="asset-secondary">Model: {{ row.item.Model }}</div>
+            </template>
+            <template v-slot:cell(Tag)="row">
+              <div class="asset-primary">{{ row.item.Tag || "—" }}</div>
+              <div v-if="row.item.SerialNumber" class="asset-secondary">Serial: {{ row.item.SerialNumber }}</div>
+            </template>
+            <template v-slot:cell(Status)="row">
+              <span class="asset-primary">{{ row.item.Status || "—" }}</span>
+            </template>
             <template v-slot:cell(Category)="row">
               <div class="d-flex align-items-center flex-wrap">
                 <span>
-                  <b>{{ row.item.Subcategory || "—" }}</b>
+                  <span class="asset-primary">{{ row.item.Subcategory || "—" }}</span>
                   <br />
                   <small>{{
                     row.item.Category ? `(${row.item.Category})` : ""
-                  }}</small>
+                  }}</small><div v-if="activeTab === 'ict'" class="asset-secondary">{{ row.item.AccountCode }} {{ row.item.AccountTitle }}</div>
                 </span>
                 <b-badge
                   v-if="isMissingAssetSubcategory(row.item)"
@@ -2244,7 +2255,8 @@
               </template>
             </template>
             <template v-slot:cell(DateAcquired)="row">
-              {{ formatDate(row.item.DateAcquired) }}
+              <div class="asset-primary">{{ formatDate(row.item.DateAcquired) }}</div>
+              <div v-if="activeTab === 'ict'" class="asset-secondary">Deployed: {{ formatDate(row.item.DateDeployed) }}</div>
             </template>
             <template v-slot:cell(DateDeployed)="row">
               {{ formatDate(row.item.DateDeployed) }}
@@ -2253,7 +2265,8 @@
               {{ formatCurrency(row.item.UnitCost) }}
             </template>
             <template v-slot:cell(TotalCost)="row">
-              {{ formatCurrency(row.item.TotalCost) }}
+              <div class="asset-primary">{{ formatCurrency(row.item.TotalCost) }}</div>
+              <div v-if="activeTab === 'ict'" class="asset-secondary">Qty: {{ row.item.Qty }}<br>Unit: {{ formatCurrency(row.item.UnitCost) }}</div>
             </template>
             <template v-slot:cell(IsAssigned)="row">
               <b-form-checkbox
@@ -2574,19 +2587,13 @@ export default {
     },
     ictFields() {
       return [
-        { key: "Description", label: "Description", sortable: true, class: "text-left td-description", thStyle: { width: "32%" } },
-        { key: "AccountTitle", label: "Account", sortable: true, class: "text-left", thStyle: { width: "12%" } },
-        { key: "Category", label: "Subcategory", sortable: true, class: "text-left", thStyle: { width: "10%" } },
-        { key: "Tag", label: "Tag", sortable: true, class: "text-left", thStyle: { width: "7%" } },
-        { key: "Model", label: "Model", sortable: true, class: "text-left", thStyle: { width: "7%" } },
-        { key: "SerialNumber", label: "Serial No.", sortable: true, class: "text-left", thStyle: { width: "8%" } },
-        { key: "DateAcquired", label: "Acquired", sortable: true, class: "text-left text-nowrap", thStyle: { width: "8%" } },
-        { key: "DateDeployed", label: "Deployed", sortable: true, class: "text-left text-nowrap", thStyle: { width: "8%" } },
-        { key: "Qty", label: "Qty", sortable: true, class: "text-center", thStyle: { width: "4%" } },
-        { key: "UnitCost", label: "Unit Cost", sortable: true, class: "text-right text-nowrap", thStyle: { width: "7%" } },
-        { key: "TotalCost", label: "Total", sortable: true, class: "text-right text-nowrap", thStyle: { width: "7%" } },
-        { key: "Status", label: "Status", sortable: true, class: "text-left", thStyle: { width: "6%" } },
-        { key: "actions", label: "", class: "text-center", thStyle: { width: "52px" } },
+        { key: "Tag", label: "Asset Tag / Serial", sortable: true, thStyle: { width: "19%" } },
+        { key: "Description", label: "Asset Details", sortable: true, class: "td-description", thStyle: { width: "30%" } },
+        { key: "Category", label: "Classification", sortable: true, thStyle: { width: "17%" } },
+        { key: "DateAcquired", label: "Dates", sortable: true, thStyle: { width: "14%" } },
+        { key: "TotalCost", label: "Value", sortable: true, class: "text-right", thStyle: { width: "12%" } },
+        { key: "Status", label: "Status", sortable: true },
+        { key: "actions", label: "", class: "text-center", thStyle: { width: "42px" } },
       ];
     },
     associatedIctFields() {
@@ -4577,6 +4584,12 @@ export default {
 </style>
 
 <style>
+#assetTable .asset-primary { font-size: 13px; font-weight: 600; color: #0b345f; line-height: 1.4; }
+#assetTable .asset-secondary, #assetTable td small { display: block; font-size: 11px; color: #52657b; line-height: 1.45; overflow-wrap: anywhere; }
+#assetTable td b { font-weight: 600; color: #0b345f; }
+#assetTable.asset-ict-table .td-description { width: 25%; }
+.modal .asset-description-secondary { font-size: 13px; color: #52657b; line-height: 1.5; overflow-wrap: anywhere; }
+.modal .property-no { font-size: 20px; font-weight: 700; color: #0b345f; }
 .asset-table-overlay { margin-top: 16px; min-height: 220px; width: 100%; min-width: 0; }
 .asset-table-overlay .b-overlay { z-index: 5 !important; }
 .asset-loading-state { display: flex; flex-direction: column; align-items: center; gap: 12px; color: #0b345f; font-size: 14px; font-weight: 600; white-space: nowrap; }

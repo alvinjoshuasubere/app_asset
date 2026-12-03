@@ -245,3 +245,73 @@ body > .vs__dropdown-menu { z-index: 1100 !important; }
 body > .vs__dropdown-menu { width: auto; min-width: 0 !important; max-width: calc(100vw - 24px) !important; z-index: 2100 !important; }
 .vs__dropdown-option { white-space: normal !important; overflow-wrap: anywhere; line-height: 1.45; }
 .vs__dropdown-option--selected { font-weight: 600; }
+
+/* Shared register design for all application and modal tables. */
+.mainContainer .table, .modal .table, .tableAsset, .table.b-table {
+  border: 0 !important;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  font-size: 12px !important;
+  line-height: 1.45;
+}
+.mainContainer .table thead th, .modal .table thead th,
+.tableAsset thead th, .table.b-table thead th {
+  background: #f3f5f7 !important;
+  color: #657386 !important;
+  font-size: 10px !important;
+  font-weight: 600;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  border: 0 !important;
+  padding: 10px 7px;
+  vertical-align: middle;
+}
+.mainContainer .table tbody td, .mainContainer .table tbody th,
+.modal .table tbody td, .modal .table tbody th,
+.tableAsset tbody td, .table.b-table tbody td {
+  background: transparent;
+  color: #243951;
+  border: 0 !important;
+  border-bottom: 1px solid #f0f2f5 !important;
+  padding: 15px 7px;
+  vertical-align: middle;
+  font-size: 12px;
+}
+.mainContainer .table tbody tr:not(.b-table-row-selected):hover,
+.modal .table tbody tr:not(.b-table-row-selected):hover { background: #f7faff; }
+.mainContainer .table td strong, .mainContainer .table td b,
+.modal .table td strong, .modal .table td b,
+.table .asset-primary, .table .table-primary-text {
+  color: #172c43;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mainContainer .table td small, .modal .table td small,
+.table .asset-secondary, .table .table-secondary-text,
+.table td.td-description, .table td.text-muted {
+  color: #637286;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.mainContainer .table td .dropdown-toggle, .modal .table td .dropdown-toggle {
+  background: #f0f3f6;
+  border: 1px solid transparent;
+  color: #173b68;
+  border-radius: 7px;
+  padding: 4px 7px;
+  min-height: 30px;
+  min-width: 28px;
+  box-shadow: none;
+}
+.mainContainer .table td .dropdown-toggle:hover, .modal .table td .dropdown-toggle:hover { background: #e8eff7; }
+.mainContainer .table td .badge, .modal .table td .badge { font-size: 11px; font-weight: 600; border-radius: 6px; padding: 4px 6px; }
+.mainContainer .table td .badge-success, .modal .table td .badge-success { background: #eaf6ef; color: #167344; }
+.mainContainer .table td .badge-danger, .modal .table td .badge-danger { background: #fceeee; color: #a53030; }
+.mainContainer .table td .badge-warning, .modal .table td .badge-warning { background: #fff3d9; color: #79530c; }
+.mainContainer .table caption, .modal .table caption { color: #637286; font-size: 12px; padding: 12px 0; }
+.mainContainer .table .b-table-empty-row td, .modal .table .b-table-empty-row td { padding: 24px 8px; text-align: center; }
+@media (max-width: 1000px) {
+  .mainContainer .table tbody td, .modal .table tbody td { padding: 10px 4px; }
+  .mainContainer .table thead th, .modal .table thead th { padding: 8px 4px; }
+}

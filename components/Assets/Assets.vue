@@ -1,5 +1,8 @@
 <template>
   <div>
+    <div v-if="initialLoading" class="aims-page-loader" role="status" aria-live="polite">
+      <div class="aims-page-loader-content"><b-spinner variant="primary" label="Loading" /><strong>Loading All Assets...</strong><small>Preparing asset records and filters</small></div>
+    </div>
     <!-- Employee Selection Modal -->
     <b-modal
       no-close-on-backdrop
@@ -2378,6 +2381,8 @@ export default {
   data() {
     return {
       showLoading: false,
+      initialLoading: true,
+      assetRequestId: 0,
       currentPage: 1,
       perPage: 10,
       isBusy: false,
@@ -2563,14 +2568,20 @@ export default {
     };
   },
 
-  async created() {
-    await this.getAccounts();
-    await this.getStatusOptions();
-    await this.getUnits();
-    await this.getLocations();
-    await this.getDepartments();
-    await this.getSuppliers();
-    await this.getManufacturers();
+  async mounted() {
+    this.tabLoaded = true;
+    try {
+      await Promise.all([
+        this.getAllAssets(), this.getAccounts(), this.getStatusOptions(),
+        this.getUnits(), this.getLocations(), this.getDepartments(),
+        this.getSuppliers(), this.getManufacturers()
+      ]);
+    } finally {
+      this.initialLoading = false;
+    }
+  },
+  beforeDestroy() {
+    this.assetRequestId++;
   },
 
   computed: {
@@ -3049,8 +3060,6 @@ export default {
       }
     },
     async getSuppliers() {
-      this.isBusy = true;
-      this.showLoading = true;
       try {
         const res = await this.$axios.get(
           `${
@@ -3069,14 +3078,9 @@ export default {
           variant: "danger",
           message: "Failed to load suppliers data",
         };
-      } finally {
-        this.isBusy = false;
-        this.showLoading = false;
       }
     },
     async getManufacturers() {
-      this.isBusy = true;
-      this.showLoading = true;
       try {
         const res = await this.$axios.get(
           `${
@@ -3095,9 +3099,6 @@ export default {
           variant: "danger",
           message: "Failed to load manufacturers data",
         };
-      } finally {
-        this.isBusy = false;
-        this.showLoading = false;
       }
     },
     async getStatusOptions() {
@@ -3209,16 +3210,18 @@ export default {
       await this.getAllAssets();
     },
     async getAllAssets() {
+      const requestId = ++this.assetRequestId;
+      const tab = this.activeTab;
       this.isBusy = true;
       this.showLoading = true;
       try {
         const base = this.$axios.defaults.baseURL;
         let url;
-        if (this.activeTab === "ict") {
+        if (tab === "ict") {
           url = `${base}/items/get-ict-assets?text=${encodeURIComponent(
             this.filter || ""
           )}`;
-        } else if (this.activeTab === "new-pending") {
+        } else if (tab === "new-pending") {
           url = `${base}/items/get-incoming-assets?text=${encodeURIComponent(
             this.filter || ""
           )}`;
@@ -3229,17 +3232,22 @@ export default {
           if (this.accountFilter) url += `&accountTitle=${this.accountFilter}`;
         }
         const res = await this.$axios.get(url);
-        if (this.activeTab === "ict") {
+        if (requestId !== this.assetRequestId) return;
+        this.currentPage = 1;
+        if (tab === "ict") {
           this.ictAssetList = res.data || [];
         } else {
           this.assetList = res.data || [];
         }
       } catch (error) {
+        if (requestId !== this.assetRequestId) return;
         console.error("Failed to load Assets", error);
         this.showAlert("Failed to load Assets", "danger");
       } finally {
-        this.isBusy = false;
-        this.showLoading = false;
+        if (requestId === this.assetRequestId) {
+          this.isBusy = false;
+          this.showLoading = false;
+        }
       }
     },
 
@@ -4110,6 +4118,9 @@ export default {
         )
         .join("");
       return `<!DOCTYPE html><html><head><title>Multiple QR Codes</title><style>
+.aims-page-loader { position: fixed; inset: 0; z-index: 1200; background: rgba(245,248,252,.94); display: flex; align-items: center; justify-content: center; }
+.aims-page-loader-content { display: flex; flex-direction: column; align-items: center; gap: 12px; color: #0b345f; padding: 24px; text-align: center; }
+.aims-page-loader-content small { color: #52657b; font-size: 12px; }
         @page { size: 70mm 30mm; margin: 0; }
         html, body { width: 70mm; height: auto; margin: 0; padding: 0; background-color: white; font-family: Arial, sans-serif; }
         .sticker-container { width: 70mm; height: 30mm; display: flex; flex-direction: row; align-items: center; justify-content: space-between; box-sizing: border-box; padding: 1.5mm; }

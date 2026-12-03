@@ -2020,22 +2020,9 @@
             </b-col>
           </b-row>
 
-          <b-row>
-            <b-col cols="12">
-              <b-row class="align-items-center">
-                <b-col cols="4">
-                  <b-form-group label-size="sm" label="Search" class="mb-2">
-                    <b-form-input
-                      v-model="filter"
-                      type="search"
-                      id="filterEmpInput"
-                      class="searchbar"
-                      placeholder="Type to Search"
-                      debounce="500"
-                    ></b-form-input>
-                  </b-form-group>
-                </b-col>
-                <b-col cols="2">
+          <section class="register-filters">
+            <div class="register-section-bar"><strong>Filters <small v-if="activeFilterCount">({{ activeFilterCount }} active)</small></strong><b-button size="sm" variant="outline-primary" @click="filtersOpen = !filtersOpen" :aria-expanded="filtersOpen">{{ filtersOpen ? "Hide Filters" : "Show Filters" }}</b-button></div>
+            <b-collapse v-model="filtersOpen"><div class="register-filter-body"><b-row><b-col cols="12" md="4">
                   <b-form-group label-size="sm" label="Status" class="mb-2">
                     <v-select
                       v-model="statusFilter"
@@ -2051,7 +2038,7 @@
                     />
                   </b-form-group>
                 </b-col>
-                <b-col cols="2">
+                <b-col cols="12" md="4">
                   <b-form-group label-size="sm" label="Account" class="mb-2">
                     <v-select
                       v-model="accountFilter"
@@ -2067,7 +2054,7 @@
                     />
                   </b-form-group>
                 </b-col>
-                <b-col cols="2">
+                <b-col cols="12" md="4" v-if="activeTab !== 'ict'">
                   <b-form-group label-size="sm" label="Department" class="mb-2">
                     <v-select
                       v-model="departmentFilter"
@@ -2083,33 +2070,16 @@
                     />
                   </b-form-group>
                 </b-col>
-                <b-col
-                  cols="2"
-                  class="d-flex justify-content-end align-items-end mt-3"
-                >
-                  <b-button
-                    class="defaultBtn"
-                    size="sm"
-                    v-b-tooltip.hover
-                    :title="
-                      activeTab === 'ict'
-                        ? 'Add new ICT Asset'
-                        : 'Add new Asset'
-                    "
-                    @click="
-                      activeTab === 'ict'
-                        ? openIctAddModal()
-                        : $bvModal.show('bv-modal-add-asset')
-                    "
-                  >
-                    <font-awesome-icon icon="circle-plus" class="icon" />
-                    {{ activeTab === "ict" ? "Add New ICT Asset" : "Add New Asset" }}
-                  </b-button>
-                </b-col>
-              </b-row>
-            </b-col>
-          </b-row>
-
+</b-row><b-button size="sm" variant="outline-secondary" @click="clearRegisterFilters">Clear Filters</b-button></div></b-collapse>
+          </section>
+          <section class="register-analytics">
+            <div class="register-section-bar"><div><small class="register-kicker">OPERATIONAL ANALYTICS</small><h5>{{ activeTab === 'ict' ? 'ICT Asset Overview' : activeTab === 'new-pending' ? 'Incoming Asset Overview' : 'Asset Register Overview' }}</h5><small class="text-muted">Summary of records matching the current filters.</small></div><div class="register-controls"><b-button size="sm" variant="outline-secondary" @click="analyticsOpen = !analyticsOpen">{{ analyticsOpen ? "Hide Analytics" : "Show Analytics" }}</b-button><b-button size="sm" variant="outline-primary" :disabled="isBusy" @click="getAllAssets">Refresh</b-button></div></div>
+            <div v-if="analyticsOpen" class="register-metrics"><div v-for="(metric,index) in registerMetrics" :key="metric.label" class="register-metric"><span class="register-metric-icon" :class="'metric-tone-'+index" aria-hidden="true">{{ metric.symbol }}</span><div><small>{{ metric.label }}</small><strong>{{ metric.value }}</strong><span>{{ metric.note }}</span></div></div></div>
+          </section>
+          <div class="register-toolbar">
+            <b-button variant="primary" size="sm" @click="activeTab === 'ict' ? openIctAddModal() : $bvModal.show('bv-modal-add-asset')">+ {{ activeTab === 'ict' ? 'Add ICT Asset' : 'Add Asset' }}</b-button>
+            <div class="register-controls"><label class="mb-0">Show</label><b-form-select v-model="perPage" :options="[10,25,50,100]" size="sm" class="register-page-size" @change="currentPage = 1"/><label class="mb-0">entries</label><b-form-input v-model="filter" type="search" placeholder="Search asset records" debounce="500" class="register-search"/></div>
+          </div>
           <b-row class="mt-2" v-if="activeTab !== 'ict'">
             <b-col
               cols="12"
@@ -2377,6 +2347,8 @@ export default {
     return {
       showLoading: false,
       initialLoading: true,
+      filtersOpen: false,
+      analyticsOpen: true,
       assetRequestId: 0,
       currentPage: 1,
       perPage: 10,
@@ -2614,6 +2586,25 @@ export default {
         { key: "Status", label: "Status", sortable: true, class: "text-left" },
       ];
     },
+    activeFilterCount() { return [this.statusFilter, this.accountFilter, this.activeTab !== "ict" && this.departmentFilter].filter(Boolean).length; },
+    registerMetrics() {
+      const rows = this.filteredItems;
+      const count = status => rows.filter(r => String(r.Status || "").toLowerCase() === status).length;
+      const metric = (label,value,note,symbol) => ({label,value: value.toLocaleString(),note,symbol});
+      const distinct = key => new Set(rows.map(r => r[key]).filter(Boolean)).size;
+      return this.activeTab === "new-pending" ? [
+        metric("Incoming records",rows.length,"Matching records","▤"),
+        metric("New",count("new"),"New records","+"),
+        metric("Pending",count("pending"),"Pending records","◷"),
+        metric("Accounts",distinct("AccountTitle"),"Distinct accounts","▦")
+      ] : [
+        metric(this.activeTab === "ict" ? "ICT records" : "Asset records",rows.length,"Matching records","▤"),
+        metric("Serviceable",count("serviceable"),"Serviceable records","✓"),
+        metric("Unserviceable",count("unserviceable"),"Unserviceable records","!"),
+        metric("Accounts",distinct("AccountTitle"),"Distinct accounts","▦"),
+        ...(this.activeTab === "ict" ? [] : [metric("Assigned",rows.filter(r => r.IsAssigned === true || r.IsAssigned === 1 || r.IsAssigned === "1").length,"Assigned records","↗")])
+      ];
+    },
     filteredItems() {
       let items;
 
@@ -2663,12 +2654,12 @@ export default {
       }
       if (this.accountFilter) {
         items = items.filter(
-          (item) => item.AccountTitle === this.accountFilter
+          (item) => [item.AccountTitle, item.AccountCode].some(v => String(v || "") === String(this.accountFilter)) || this.assetAccountOptions.some(o => String(o.value) === String(this.accountFilter) && o.text === item.AccountTitle)
         );
       }
       if (this.departmentFilter && this.activeTab !== "ict") {
         items = items.filter(
-          (item) => item.OfficeName === this.departmentFilter
+          (item) => [item.OfficeName, item.Office, item.FuncPerOfficeId, item.Func_per_Office_ID].some(v => String(v || "") === String(this.departmentFilter)) || this.departmentOptions.some(o => String(o.value) === String(this.departmentFilter) && (o.text === item.OfficeName || o.text === item.Office))
         );
       }
       return items;
@@ -3196,6 +3187,7 @@ export default {
         ? "row-needs-subcategory"
         : "";
     },
+    clearRegisterFilters() { this.statusFilter = null; this.accountFilter = null; this.departmentFilter = null; this.currentPage = 1; },
     async selectTab(tab) {
       if (this.activeTab === tab && this.tabLoaded) return;
       this.activeTab = tab;
@@ -3222,7 +3214,7 @@ export default {
           url = `${base}/items/get-filter?text=${encodeURIComponent(
             this.filter || ""
           )}`;
-          if (this.accountFilter) url += `&accountTitle=${this.accountFilter}`;
+          if (this.accountFilter) url += `&accountTitle=${encodeURIComponent(this.accountFilter)}`;
         }
         const res = await this.$axios.get(url);
         if (requestId !== this.assetRequestId) return;
@@ -4152,6 +4144,25 @@ export default {
 .asset-assignment { font-size: 11px; color: #637286; }
 .asset-assignment-active { color: #167344; font-weight: 600; }
 .mainContainer #assetTable .asset-identity-copy .asset-primary { line-height: 1.5; }
+
+.register-filters { border: 1px solid #e2e7ee; border-radius: 8px; background: white; }
+.register-section-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:14px 16px; }
+.register-section-bar h5 { margin:5px 0; font-size:19px; color:#172c43; }
+.register-filter-body { padding: 0 16px 14px; }
+.register-analytics { margin:16px 0; background:#f7f9fc; border-radius:8px; padding-bottom:12px; }
+.register-kicker { color:#1559a6; font-weight:700; letter-spacing:.05em; }
+.register-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:10px; padding:0 16px; }
+.register-metric { display:flex; align-items:center; gap:10px; background:white; border:1px solid #e2e7ee; border-radius:12px; padding:14px 10px; min-width:0; }
+.register-metric-icon { display:grid; place-items:center; flex:0 0 36px; height:36px; background:#1559a6; color:white; border-radius:9px; font-size:20px; }
+.metric-tone-1 { background:#16845b; }.metric-tone-2 { background:#b86b20; }.metric-tone-3 { background:#526eaa; }.metric-tone-4 { background:#087f94; }
+.register-metric small,.register-metric span:not(.register-metric-icon) { display:block; font-size:10px; color:#52657b; }
+.register-metric strong { display:block; font-size:22px; color:#172c43; line-height:1.4; }
+.register-toolbar,.register-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.register-toolbar { justify-content:space-between; margin:16px 0; }
+.register-page-size { width:76px; }.register-search { width:220px; max-width:100%; }
+.mainContainer #assetTable thead th { background:#e9edf2 !important; text-transform:none; font-size:12px !important; letter-spacing:0; padding:15px 8px; }
+.mainContainer #assetTable tbody td { padding:18px 8px; border-right:1px solid #f0f2f5 !important; }
+@media(max-width:767px){.register-metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 8px}.register-metric{flex-wrap:wrap}.register-search{width:100%}}
 </style></head><body>${qrCodesHtml}</body></html>`;
     },
 

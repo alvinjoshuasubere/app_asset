@@ -1,0 +1,110 @@
+/* Consistent AIMS controls, including BootstrapVue and searchable v-select. */
+:root {
+  --aims-navy: #0b345f;
+  --aims-blue: #1559a6;
+  --aims-border: #d9e3ef;
+  --aims-focus: rgba(21, 89, 166, .16);
+  --aims-surface: #ffffff;
+}
+.mainContent .form-row > [class*="col-"],
+.mainContent .row > [class*="col-"],
+.modal-body .row > [class*="col-"] { min-width: 0; }
+.form-group label, .col-form-label { color: #334963; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.form-control, .custom-select, select.form-control,
+.vs__dropdown-toggle {
+  min-height: 38px;
+  font-size: 13px;
+  color: #1d334e;
+  border: 1px solid var(--aims-border);
+  border-radius: 8px;
+  background-color: var(--aims-surface);
+}
+.form-control, .custom-select, select.form-control { padding: 8px 12px; height: auto; }
+textarea.form-control { min-height: 90px; }
+.form-control:focus, .custom-select:focus, select.form-control:focus,
+.vs--open .vs__dropdown-toggle, .vs__dropdown-toggle:focus-within {
+  border-color: var(--aims-blue);
+  box-shadow: 0 0 0 3px var(--aims-focus);
+  outline: 0;
+}
+.form-control:disabled, .custom-select:disabled,
+.vs--disabled .vs__dropdown-toggle { background: #f2f5f9; opacity: .82; cursor: not-allowed; }
+.v-select { width: 100%; min-width: 0; }
+.vs__dropdown-toggle { padding: 0 52px 0 0; overflow: visible; }
+.vs__selected-options { min-width: 0; overflow: hidden; flex-wrap: nowrap; }
+.vs__selected { min-width: 0; max-width: 100%; padding: 7px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs__search { min-width: 0; padding: 7px 12px; font-size: 13px !important; }
+.vs__actions { height: 100%; }
+.vs__dropdown-menu {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: min(560px, 90vw) !important;
+  max-height: 260px;
+  overflow-y: auto;
+  border-radius: 8px;
+  border: 1px solid var(--aims-border);
+  padding: 5px;
+  box-shadow: 0 12px 32px rgba(13, 47, 89, .15);
+}
+.vs__dropdown-option { white-space: normal; overflow-wrap: anywhere; border-radius: 5px; font-size: 13px; padding: 9px 11px; }
+.vs__dropdown-option--highlight { background: var(--aims-blue); color: #fff; }
+/* Menus appended to body have no parent .v-select. */
+body > .vs__dropdown-menu { z-index: 1100 !important; }
+.table-responsive, .b-table-sticky-header { max-width: 100%; }
+.tableAsset, .table.b-table { width: 100%; margin-left: 0 !important; margin-right: 0 !important; border-collapse: separate; border-spacing: 0; font-size: 13px !important; }
+.tableAsset thead th, .table.b-table thead th {
+  background: #eff4fa;
+  color: #354d69;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  padding: 12px 14px;
+  border-top: 0;
+  border-bottom: 1px solid var(--aims-border);
+  white-space: normal;
+}
+.tableAsset tbody td, .table.b-table tbody td {
+  padding: 11px 14px;
+  color: #243951;
+  vertical-align: middle;
+  border-top: 0;
+  border-bottom: 1px solid #edf1f6;
+}
+.tableAsset tbody tr:hover, .table.b-table tbody tr:hover { background: #f2f7fd !important; font-weight: inherit; }
+.tableAsset .b-table-row-selected, .tableAsset tbody tr:active { background: #e8f1fd !important; font-weight: inherit; }
+.asset-main-table { table-layout: auto; width: 100%; }
+.asset-main-table td, .asset-main-table th { overflow-wrap: anywhere; }
+.asset-main-table .td-description, .asset-main-table td.td-description { min-width: 240px; }
+.asset-main-table thead th { white-space: normal; }
+.tableContainer, .tabContent__tableContainer { width: auto; max-width: 100%; margin: 12px 0; }
+.mainContent .btn, .modal .btn { font-size: 13px; font-weight: 600; border-radius: 8px; min-height: 34px; }
+.mainContent .defaultBtn, .mainContent .primaryBtn,
+.modal .primaryBtn, .modal .greenBtn, .modal .greyBtn, .modal .redBtn,
+.mainContent .greenBtn, .mainContent .greyBtn, .mainContent .redBtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 7px; width: auto; min-width: 90px; max-width: 100%;
+  padding: 8px 14px; border-radius: 8px;
+  white-space: normal; text-align: center;
+  box-shadow: none;
+}
+.mainContent .primaryBtn, .modal .primaryBtn { background: var(--aims-navy); border-color: var(--aims-navy); color: #fff; }
+.mainContent .primaryBtn:hover, .modal .primaryBtn:hover { background: var(--aims-blue); border-color: var(--aims-blue); }
+.mainContent .defaultBtn { color: var(--aims-navy); border-color: var(--aims-border); background: #fff !important; }
+.mainContent .defaultBtn:hover { color: #fff; background: var(--aims-blue) !important; }
+.modal .greyBtn, .mainContent .greyBtn { color: #334963; border: 1px solid var(--aims-border); background: #fff; }
+.modal .greyBtn:hover, .mainContent .greyBtn:hover { color: var(--aims-navy); border-color: #9cb7d6; background: #f0f5fb; }
+.dropdownBtn .dropdown-toggle { min-width: 34px; min-height: 34px; border: 1px solid var(--aims-border); border-radius: 8px; background: #fff; padding: 6px 10px; }
+.dropdownBtn .dropdown-menu { border: 1px solid var(--aims-border); border-radius: 8px; padding: 5px; box-shadow: 0 12px 28px rgba(13,47,89,.13); }
+.dropdownBtn .dropdown-header { border-radius: 5px; background: #eff4fa; color: var(--aims-navy); font-size: 11px; padding: 8px 12px !important; }
+.dropdownBtn .dropdown-item { border-radius: 5px; font-size: 13px; }
+.dropdownBtn .dropdown-item:hover { border-left: 0; background: #edf4fc; }
+.mainContent .pagination, .modal .pagination { flex-wrap: wrap; gap: 4px; }
+.mainContent .page-link, .modal .page-link { border-radius: 7px !important; border: 1px solid var(--aims-border); color: var(--aims-navy); }
+.mainContent .page-item.active .page-link, .modal .page-item.active .page-link { background: var(--aims-navy); border-color: var(--aims-navy); color: white; }
+@media (max-width: 767px) {
+  .mainContent { padding: 15px !important; }
+  .tableAsset thead th, .table.b-table thead th, .tableAsset tbody td, .table.b-table tbody td { padding: 9px 10px; }
+  .mainContent .btn, .modal .btn { max-width: 100%; }
+  .modal-footer { gap: 8px; }
+}

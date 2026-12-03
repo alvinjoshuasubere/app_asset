@@ -2267,7 +2267,7 @@
               
               <b-dropdown class="dropdownBtn asset-row-actions" right variant="link" no-caret toggle-class="asset-action-toggle" boundary="viewport" :popper-opts="{ positionFixed: true }" @click.native.stop>
                 <template #button-content>
-                  <span aria-label="Actions" title="Actions" class="asset-ellipsis">&#8942;</span>
+                  <span aria-label="Actions" title="Actions" class="asset-ellipsis"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
                 </template>
                 <b-dropdown-header class="dropdown-header"
                   >Actions</b-dropdown-header

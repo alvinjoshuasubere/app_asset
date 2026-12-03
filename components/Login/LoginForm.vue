@@ -14,21 +14,28 @@
 
     <div class="login-shell">
       <section class="brand-panel">
-        <div class="brand-overlay"></div>
         <div class="brand-content">
-          <img class="brand-logo" src="/city_logo.png" alt="City of Koronadal logo" />
+          <div class="asset-orbit" aria-hidden="true">
+            <div class="orbit orbit-outer"></div><div class="orbit orbit-middle"></div><div class="orbit orbit-inner"></div>
+            <div class="asset-device">
+              <img src="/city_logo.png" alt="" />
+              <strong>AIMS</strong><small>Asset Management</small>
+              <div class="device-row"><font-awesome-icon icon="boxes-stacked" /> Asset records</div>
+              <div class="device-row"><font-awesome-icon icon="check-circle" /> Inventory</div>
+              <div class="device-row"><font-awesome-icon icon="check-circle" /> Accountability</div>
+              <div class="device-bar"></div>
+            </div>
+          </div>
+          <h1 class="brand-title">Asset Management System</h1>
           <p class="brand-eyebrow">City Government of Koronadal</p>
-          <div class="brand-system-mark"><font-awesome-icon icon="boxes-stacked" /> AIMS · Asset Registry</div>
-          <h1 class="brand-title">Asset Management<br />System</h1>
-          <p class="brand-copy">A central workspace for government property, inventory, asset assignments, and accountability.</p>
-          <div class="brand-features"><span><font-awesome-icon icon="check-circle" /> Asset records</span><span><font-awesome-icon icon="check-circle" /> Inventory tracking</span><span><font-awesome-icon icon="check-circle" /> Property accountability</span></div>
         </div>
       </section>
 
       <section class="form-panel">
         <div class="form-card">
           <div class="form-header">
-            <p class="form-eyebrow">Authorized personnel only</p>
+            <img class="form-logo" src="/city_logo.png" alt="City of Koronadal" />
+            <p class="form-eyebrow">Asset Management System</p>
             <h2 class="form-title">Welcome back</h2>
             <p class="form-subtitle">Sign in to manage your asset records.</p>
           </div>
@@ -62,17 +69,17 @@
                 name="password"
                 id="password"
               />
-              <button class="eye-btn" @click="show()" type="button" tabindex="-1" aria-label="Toggle password visibility">
+              <button class="eye-btn" @click="show()" type="button" aria-label="Toggle password visibility">
                 <font-awesome-icon :icon="icn" />
               </button>
             </div>
 
             <button class="login-btn" type="button" :disabled="isLoggingIn" @click="login()">
-              <span>{{ isLoggingIn ? "Signing in..." : "Sign in to AIMS" }}</span>
+              <span>{{ isLoggingIn ? "Signing in..." : "Sign in" }}</span>
               <font-awesome-icon icon="arrow-right" class="btn-arrow" />
             </button>
 
-            <p class="login-hint"><font-awesome-icon icon="lock" class="hint-icon" /> Secure access for authorized City Government personnel.</p>
+            
           </div>
 
           <div class="login-footer">
@@ -544,5 +551,47 @@ $success: #059669;
   .form-panel { padding: 24px 18px 28px; }
   .form-title { font-size: 28px; }
   .login-toast { left: 14px; right: 14px; min-width: 0; max-width: none; }
+}
+
+/* Open, white split-screen layout inspired by the supplied reference. */
+.login-page { background: #fff; padding: 32px; }
+.login-shell { width: min(1200px, 100%); min-height: calc(100vh - 64px); grid-template-columns: 1.1fr 1fr; border-radius: 0; box-shadow: none; overflow: visible; }
+.brand-panel { background: #fff; color: $navy; justify-content: center; align-items: center; padding: 24px; }
+.brand-content { width: 100%; max-width: 510px; text-align: center; }
+.brand-title { font-size: clamp(22px, 2.4vw, 32px); margin: 24px 0 8px; color: $navy; }
+.brand-eyebrow { color: $muted; letter-spacing: .6px; text-transform: none; }
+.asset-orbit { position: relative; width: min(100%, 390px); aspect-ratio: 1; margin: auto; display: grid; place-items: center; }
+.orbit { position: absolute; border: 1.5px solid rgba(21,89,166,.38); border-radius: 50%; }
+.orbit-outer { inset: 0; }
+.orbit-middle { inset: 9%; }
+.orbit-inner { inset: 18%; }
+.orbit::after { content: ""; position: absolute; top: 8%; left: 20%; width: 12px; height: 12px; border: 3px solid white; background: #1559a6; border-radius: 50%; box-shadow: 0 0 0 1px #1559a6; }
+.orbit-middle::after { top: 55%; left: 96%; background: $accent; }
+.orbit-inner::after { top: 70%; left: 1%; }
+.asset-device { position: relative; z-index: 1; width: 48%; min-width: 155px; aspect-ratio: 0.57; border: 6px solid $navy-deep; border-radius: 24px; background: #fff; box-shadow: 0 18px 35px rgba(11,52,95,.19); padding: 24px 10px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.asset-device img { width: 42px; height: 42px; object-fit: contain; }
+.asset-device strong { font-size: 22px; line-height: 1; }
+.asset-device small { font-size: 10px; color: $muted; margin-bottom: 8px; }
+.device-row { width: 100%; background: #f3f6f9; border: 1px solid $border; border-radius: 6px; padding: 9px 5px; font-size: 10px; text-align: left; white-space: nowrap; }
+.device-row svg { margin-right: 4px; color: #1559a6; }
+.device-bar { margin-top: auto; width: 42%; height: 4px; border-radius: 5px; background: $navy; }
+.form-panel { padding: 40px; }
+.form-card { width: min(360px, 100%); }
+.form-header { text-align: center; margin-bottom: 34px; }
+.form-logo { width: 64px; height: 64px; object-fit: contain; margin-bottom: 16px; }
+.form-eyebrow { letter-spacing: .5px; font-size: 11px; }
+.form-title { font-size: 32px; }
+.input-group-custom { background: white; border-radius: 8px; margin-bottom: 22px; }
+.login-btn { background: #0b345f; border-radius: 8px; margin-top: 18px; }
+.login-footer { border: 0; margin-top: 24px; }
+@media (max-width: 900px) {
+  .login-shell { grid-template-columns: 1fr; min-height: calc(100vh - 64px); }
+  .brand-panel { display: none; }
+  .form-panel { padding: 24px 12px; }
+}
+@media (max-width: 520px) {
+  .login-page { padding: 20px; }
+  .login-shell { min-height: calc(100vh - 40px); }
+  .form-panel { padding: 16px 0; }
 }
 </style>

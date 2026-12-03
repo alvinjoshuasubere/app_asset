@@ -2162,10 +2162,14 @@
           </b-row>
 
           <!-- table assets -->
+          <b-overlay :show="isBusy" rounded="sm" opacity="0.88" variant="white" class="asset-table-overlay" :aria-busy="isBusy ? 'true' : 'false'">
+            <template #overlay>
+              <div class="asset-loading-state" role="status" aria-live="polite"><b-spinner variant="primary" label="Loading assets" /><span>Loading assets...</span></div>
+            </template>
           <b-table
             id="assetTable"
             ref="assetTable"
-            class="tableAsset mt-4 asset-main-table"
+            class="tableAsset asset-main-table" :class="{ 'asset-ict-table': activeTab === 'ict' }"
             style="font-size: 12px"
             head-variant="light"
             show-empty
@@ -2181,7 +2185,7 @@
             :sort-by.sync="sortBy"
             :sort-desc.sync="sortDesc"
             :sort-direction="sortDirection"
-            :busy.sync="isBusy"
+            
             :tbody-tr-class="getAssetRowClass"
             @row-clicked="onRowClicked"
           >
@@ -2198,12 +2202,7 @@
                 <div v-else>No assets found.</div>
               </div>
             </template>
-            <template #table-busy>
-              <div class="text-center text-secondary my-2">
-                <b-spinner class="align-middle"></b-spinner>
-                <strong>&nbsp;Loading...</strong>
-              </div>
-            </template>
+            
             <template v-slot:cell(Category)="row">
               <div class="d-flex align-items-center flex-wrap">
                 <span>
@@ -2324,7 +2323,8 @@
                 </b-col>
               </b-row>
             </template>
-          </b-table>
+          </b-table> 
+          </b-overlay>
         </b-card>
       </b-col>
     </b-row>
@@ -2398,9 +2398,9 @@ export default {
       },
       fields: [
         { key: "selected", label: "", class: "text-center", thStyle: { width: "40px" } },
-        { key: "AccountTitle", label: "Account Title", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "16%" } },
-        { key: "Category", label: "Subcategory", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "14%" } },
-        { key: "Description", label: "Description", sortable: true, sortDirection: "desc", class: "text-left td-description", thStyle: { width: "38%" } },
+        { key: "AccountTitle", label: "Account Title", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "14%" } },
+        { key: "Category", label: "Subcategory", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "13%" } },
+        { key: "Description", label: "Description", sortable: true, sortDirection: "desc", class: "text-left td-description", thStyle: { width: "34%" } },
         { key: "PropertyNo", label: "Property No.", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "12%" } },
         { key: "Status", label: "Status", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "9%" } },
         { key: "IsAssigned", label: "Assigned", class: "text-center", thStyle: { width: "70px" } },
@@ -4577,7 +4577,19 @@ export default {
 </style>
 
 <style>
-#assetTable .td-description { width: 38%; min-width: 230px; font-size: 14px; line-height: 1.5; white-space: normal !important; overflow-wrap: anywhere; }
+.asset-table-overlay { margin-top: 16px; min-height: 220px; width: 100%; min-width: 0; }
+.asset-table-overlay .b-overlay { z-index: 5 !important; }
+.asset-loading-state { display: flex; flex-direction: column; align-items: center; gap: 12px; color: #0b345f; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.asset-table-overlay .b-table-sticky-header, .asset-table-overlay .table-responsive { width: 100%; max-width: 100%; margin-bottom: 0; }
+#assetTable { table-layout: fixed; width: 100% !important; min-width: 0; }
+#assetTable th, #assetTable td { padding: 9px 7px; overflow-wrap: anywhere; white-space: normal; }
+#assetTable th { font-size: 12px; }
+#assetTable td small { font-size: 12px; }
+#assetTable .subcategory-warning-badge { white-space: normal; }
+#assetTable.asset-ict-table { table-layout: auto; min-width: 1050px; }
+#assetTable.asset-ict-table .td-description { width: 26%; min-width: 190px; }
+@media (max-width: 1100px) { #assetTable:not(.asset-ict-table) { min-width: 760px; } }
+#assetTable .td-description { width: 34%; min-width: 0; font-size: 14px; line-height: 1.5; white-space: normal !important; overflow-wrap: anywhere; }
 #assetTable .asset-action-toggle { width: 32px; min-width: 32px; padding: 2px 6px; color: #0b345f; }
 .asset-ellipsis { font-size: 22px; line-height: 1; display: inline-block; }
 #bv-modal-asset-details .asset-title { font-size: 24px; line-height: 1.4; overflow-wrap: anywhere; white-space: normal; }

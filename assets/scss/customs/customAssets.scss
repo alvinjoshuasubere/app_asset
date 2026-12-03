@@ -190,3 +190,97 @@
     padding: 1rem;
   }
 }
+/* Redesigned asset details modal */
+.asset-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  background: #fff;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.asset-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  background: #fff;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.detail-cell {
+  padding: 0.75rem 1rem;
+  border-right: 1px solid #eef1f4;
+  border-bottom: 1px solid #eef1f4;
+  min-width: 0;
+}
+.detail-cell:nth-child(3n) { border-right: 0; }
+.detail-cell:nth-last-child(-n+3) { border-bottom: 0; }
+.detail-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 0.2rem;
+}
+.detail-value {
+  display: block;
+  font-size: 0.9rem;
+  color: #2c3e50;
+  font-weight: 600;
+  word-break: break-word;
+}
+.asset-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid #e9ecef;
+}
+.asset-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 0.88rem;
+}
+.asset-detail-table th,
+.asset-detail-table td {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #eef1f4;
+  vertical-align: middle;
+}
+.asset-detail-table th {
+  width: 18%;
+  background: #f8f9fa;
+  color: #495057;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.asset-detail-table td {
+  width: 32%;
+  color: #2c3e50;
+  font-weight: 500;
+}
+@media (max-width: 768px) {
+  .asset-details-header { flex-direction: column; }
+  .asset-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail-cell:nth-child(3n) { border-right: 1px solid #eef1f4; }
+  .detail-cell:nth-child(2n) { border-right: 0; }
+  .detail-cell:nth-last-child(-n+3) { border-bottom: 1px solid #eef1f4; }
+  .detail-cell:nth-last-child(-n+2) { border-bottom: 0; }
+  .asset-detail-table, .asset-detail-table tbody, .asset-detail-table tr,
+  .asset-detail-table th, .asset-detail-table td { display: block; width: 100%; }
+  .asset-detail-table th { border-bottom: 0; }
+}

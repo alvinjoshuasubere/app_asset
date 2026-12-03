@@ -185,3 +185,29 @@ tbody {
   }
 }
 
+
+/* Asset main table layout */
+.asset-main-table {
+  table-layout: fixed;
+  width: 100%;
+}
+.asset-main-table th,
+.asset-main-table td {
+  white-space: normal;
+  word-break: break-word;
+  vertical-align: middle;
+}
+.asset-main-table .td-description,
+.asset-main-table td.td-description {
+  min-width: 280px;
+}
+.asset-main-table td.td-description {
+  line-height: 1.35;
+}
+.asset-main-table thead th {
+  white-space: nowrap;
+  font-size: 11px;
+}
+.asset-main-table .dropdownBtn .btn {
+  padding: 0.1rem 0.25rem;
+}

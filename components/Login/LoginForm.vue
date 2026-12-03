@@ -1,8 +1,5 @@
 <template>
   <div class="login-page">
-    <div class="login-bg"></div>
-    <div class="login-overlay"></div>
-
     <transition name="toast">
       <div v-if="alert.showAlert" class="login-toast" :class="'toast-' + alert.variant">
         <div class="toast-icon">
@@ -15,61 +12,74 @@
       </div>
     </transition>
 
-    <div class="login-card">
-      <div class="login-card-inner">
-        <div class="login-header">
-          <img class="login-logo" src="/city_logo.png" alt="logo" />
-          <h1 class="login-title">AIMS</h1>
-          <p class="login-subtitle">Asset and Inventory Management System</p>
+    <div class="login-shell">
+      <section class="brand-panel">
+        <div class="brand-overlay"></div>
+        <div class="brand-content">
+          <img class="brand-logo" src="/city_logo.png" alt="City of Koronadal logo" />
+          <p class="brand-eyebrow">City Government of Koronadal</p>
+          <h1 class="brand-title">Asset and Inventory<br />Management System</h1>
+         
+         
         </div>
+      </section>
 
-        <div class="login-body">
-          <div class="input-group-custom">
-            <font-awesome-icon icon="user" class="input-icon" />
-            <input
-              type="text"
-              class="login-input"
-              placeholder="Username"
-              v-model="user.username"
-              @keyup.enter="login()"
-              autocomplete="username"
-              name="username"
-              id="username"
-            />
+      <section class="form-panel">
+        <div class="form-card">
+          <div class="form-header">
+            <h2 class="form-title">Login</h2>
           </div>
 
-          <div class="input-group-custom">
-            <font-awesome-icon icon="lock" class="input-icon" />
-            <input
-              :type="inpType"
-              class="login-input"
-              placeholder="Password"
-              v-model="user.pass"
-              @keyup.enter="login()"
-              autocomplete="current-password"
-              name="password"
-              id="password"
-            />
-            <button class="eye-btn" @click="show()" type="button" tabindex="-1">
-              <font-awesome-icon :icon="icn" />
+          <div class="form-body">
+            <label class="field-label" for="username">Username</label>
+            <div class="input-group-custom">
+              <font-awesome-icon icon="user" class="input-icon" />
+              <input
+                type="text"
+                class="login-input"
+                placeholder="Enter your username"
+                v-model="user.username"
+                @keyup.enter="login()"
+                autocomplete="username"
+                name="username"
+                id="username"
+              />
+            </div>
+
+            <label class="field-label" for="password">Password</label>
+            <div class="input-group-custom">
+              <font-awesome-icon icon="lock" class="input-icon" />
+              <input
+                :type="inpType"
+                class="login-input"
+                placeholder="Enter your password"
+                v-model="user.pass"
+                @keyup.enter="login()"
+                autocomplete="current-password"
+                name="password"
+                id="password"
+              />
+              <button class="eye-btn" @click="show()" type="button" tabindex="-1" aria-label="Toggle password visibility">
+                <font-awesome-icon :icon="icn" />
+              </button>
+            </div>
+
+            <button class="login-btn" @click="login()">
+              <span>Sign In</span>
+              <font-awesome-icon icon="arrow-right" class="btn-arrow" />
             </button>
+
+            <p class="login-hint">
+              <font-awesome-icon icon="info-circle" class="hint-icon" />
+              Default password is <strong>1234</strong>
+            </p>
           </div>
 
-          <button class="login-btn" @click="login()">
-            <span>Sign In</span>
-            <font-awesome-icon icon="arrow-right" class="btn-arrow" />
-          </button>
-
-          <p class="login-hint">
-            <font-awesome-icon icon="info-circle" class="hint-icon" />
-            Default password is <strong>1234</strong>
-          </p>
+          <div class="login-footer">
+            <p class="copyright">&copy;{{ year }} City Government of Koronadal</p>
+          </div>
         </div>
-
-        <div class="login-footer">
-          <p class="copyright">&copy;{{ year }} City Government of Koronadal</p>
-        </div>
-      </div>
+      </section>
     </div>
   </div>
 </template>
@@ -193,51 +203,279 @@ export default {
 </script>
 
 <style scoped lang="scss">
-// ─── Variables ───────────────────────────────────────────
-$primary: #0b345f;
-$primary-light: #1a5276;
-$accent: #fdf601;
-$text-light: rgba(255, 255, 255, 0.85);
-$text-muted: rgba(255, 255, 255, 0.55);
-$card-bg: rgba(255, 255, 255, 0.08);
-$card-border: rgba(255, 255, 255, 0.12);
-$input-bg: rgba(255, 255, 255, 0.07);
-$input-border: rgba(255, 255, 255, 0.15);
-$input-focus-border: rgba(255, 255, 255, 0.5);
-$shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+$navy: #0b345f;
+$navy-deep: #08243f;
+$navy-light: #1a5276;
+$accent: #f4c542;
+$text: #1f2937;
+$muted: #6b7280;
+$border: #dbe3ea;
+$bg: #f3f6f9;
+$danger: #dc2626;
+$success: #059669;
 
-// ─── Page Container ──────────────────────────────────────
 .login-page {
-  position: relative;
-  width: 100%;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at top left, rgba(244, 197, 66, 0.12), transparent 28%),
+    linear-gradient(135deg, #eef3f8 0%, #dfe8f1 100%);
+  font-family: font_R, sans-serif;
+}
+
+.login-shell {
+  width: min(980px, 100%);
+  min-height: 600px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  background: #fff;
+  border-radius: 20px;
   overflow: hidden;
-  background: #0a0f1a;
+  box-shadow: 0 24px 60px rgba(11, 52, 95, 0.18);
 }
 
-// ─── Background ──────────────────────────────────────────
-.login-bg {
+.brand-panel {
+  position: relative;
+  padding: 48px;
+  display: flex;
+  align-items: center;
+  background: url("/cityhall.jpeg") center/cover no-repeat;
+  color: #fff;
+}
+
+.brand-overlay {
   position: absolute;
   inset: 0;
-  background: url("/cityhall.jpeg") center center / cover no-repeat;
-  filter: blur(4px) brightness(0.4);
-  transform: scale(1.05);
+  background: linear-gradient(160deg, rgba(8, 36, 63, 0.88) 0%, rgba(11, 52, 95, 0.78) 55%, rgba(11, 52, 95, 0.92) 100%);
 }
 
-.login-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(11, 52, 95, 0.6) 0%,
-    rgba(10, 15, 26, 0.8) 100%
-  );
+.brand-content {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  text-align: left;
 }
 
-// ─── Toast Alert ─────────────────────────────────────────
+.brand-logo {
+  width: 76px;
+  height: auto;
+  margin-bottom: 24px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+}
+
+.brand-eyebrow, .form-eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.brand-eyebrow { color: rgba(255, 255, 255, 0.72); }
+.form-eyebrow { color: $navy-light; }
+
+.brand-title {
+  margin: 0 0 16px;
+  font-family: font_B, sans-serif;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+}
+
+.brand-copy {
+  margin: 0 0 28px;
+  max-width: 380px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.brand-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.meta-icon { color: $accent; font-size: 13px; }
+
+.form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background: #fff;
+}
+
+.form-card {
+  width: min(400px, 100%);
+}
+
+.form-header {
+  margin-bottom: 28px;
+}
+
+.form-title {
+  margin: 0 0 8px;
+  font-family: font_B, sans-serif;
+  font-size: 32px;
+  color: $navy-deep;
+  letter-spacing: -0.4px;
+}
+
+.form-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: $muted;
+  line-height: 1.5;
+}
+
+.form-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.field-label {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.input-group-custom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+  background: #fbfdff;
+  border: 1px solid $border;
+  border-radius: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+
+  &:focus-within {
+    background: #fff;
+    border-color: rgba(11, 52, 95, 0.45);
+    box-shadow: 0 0 0 4px rgba(11, 52, 95, 0.1);
+  }
+}
+
+.input-icon {
+  flex-shrink: 0;
+  margin-left: 14px;
+  color: #7b8794;
+  font-size: 14px;
+  transition: color 0.2s ease;
+}
+
+.input-group-custom:focus-within .input-icon { color: $navy; }
+
+.login-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 12px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: $text;
+  font-size: 14px;
+  font-family: font_P, sans-serif;
+
+  &::placeholder { color: #94a3b8; }
+
+  &:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 100px #fbfdff inset;
+    -webkit-text-fill-color: $text;
+  }
+}
+
+.eye-btn {
+  width: 40px;
+  height: 40px;
+  margin-right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #7b8794;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  &:hover { background: rgba(11, 52, 95, 0.06); color: $navy; }
+  &:focus-visible { outline: 2px solid rgba(11, 52, 95, 0.35); outline-offset: 2px; }
+}
+
+.login-btn {
+  width: 100%;
+  margin-top: 4px;
+  padding: 14px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, $navy 0%, $navy-light 100%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: font_M, sans-serif;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(11, 52, 95, 0.28);
+    filter: saturate(1.03);
+  }
+  &:active { transform: translateY(0); }
+  .btn-arrow { font-size: 13px; transition: transform 0.2s ease; }
+  &:hover .btn-arrow { transform: translateX(3px); }
+}
+
+.login-hint {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #edf2f7;
+  font-size: 12px;
+  color: $muted;
+  text-align: center;
+
+  .hint-icon { margin-right: 6px; color: $navy-light; }
+  strong { color: $navy-deep; font-family: font_M, sans-serif; }
+}
+
+.login-footer {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid #edf2f7;
+  text-align: center;
+}
+
+.copyright {
+  margin: 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
 .login-toast {
   position: fixed;
   top: 24px;
@@ -248,331 +486,45 @@ $shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   gap: 10px;
   min-width: 320px;
   max-width: 440px;
-  padding: 14px 16px 14px 18px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-  font-family: font_R, sans-serif;
-  font-size: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
   color: #fff;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-
-  &.toast-success {
-    background: linear-gradient(135deg, rgba(5, 150, 105, 0.92), rgba(16, 185, 129, 0.92));
-  }
-
-  &.toast-danger {
-    background: linear-gradient(135deg, rgba(220, 38, 38, 0.92), rgba(239, 68, 68, 0.92));
-  }
-
-  &.toast-warning {
-    background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(245, 158, 11, 0.92));
-  }
+  font-size: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  &.toast-success { background: linear-gradient(135deg, $success, #10b981); }
+  &.toast-danger { background: linear-gradient(135deg, $danger, #ef4444); }
+  &.toast-warning { background: linear-gradient(135deg, #d97706, #f59e0b); }
 }
-
-.toast-icon {
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  opacity: 0.9;
-}
-
-.toast-msg {
-  flex: 1;
-  line-height: 1.4;
-}
-
+.toast-icon { width: 20px; display: flex; justify-content: center; }
+.toast-msg { flex: 1; line-height: 1.4; }
 .toast-close {
-  flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.12);
-  border: none;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0;
-  transition: background 0.2s ease;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.25);
-  }
+  width: 28px; height: 28px; border: none; border-radius: 50%;
+  background: rgba(255,255,255,0.16); color: #fff; font-size: 18px; cursor: pointer;
+  &:hover { background: rgba(255,255,255,0.26); }
 }
 
-// ─── Toast Transition ────────────────────────────────────
-.toast-enter-active {
-  animation: toastIn 0.35s ease-out;
+.toast-enter-active { animation: toastIn 0.3s ease-out; }
+.toast-leave-active { animation: toastOut 0.25s ease-in forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-10px); } }
+
+@media (max-width: 900px) {
+  .login-shell { grid-template-columns: 1fr; min-height: auto; }
+  .brand-panel { min-height: 280px; padding: 32px; align-items: flex-end; }
+  .brand-copy { margin-bottom: 20px; }
+  .form-panel { padding: 32px 24px 36px; }
 }
 
-.toast-leave-active {
-  animation: toastOut 0.25s ease-in forwards;
-}
-
-@keyframes toastIn {
-  0% {
-    opacity: 0;
-    transform: translateX(40px) scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
-
-@keyframes toastOut {
-  0% {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(40px) scale(0.95);
-  }
-}
-
-// ─── Login Card ──────────────────────────────────────────
-.login-card {
-  position: relative;
-  z-index: 1;
-  width: 420px;
-  max-width: 92vw;
-  background: $card-bg;
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  border: 1px solid $card-border;
-  border-radius: 24px;
-  box-shadow: $shadow;
-  animation: fadeUp 0.6s ease-out;
-}
-
-.login-card-inner {
-  padding: 48px 40px 32px;
-}
-
-// ─── Header ──────────────────────────────────────────────
-.login-header {
-  text-align: center;
-  margin-bottom: 36px;
-}
-
-.login-logo {
-  width: 72px;
-  height: auto;
-  margin-bottom: 12px;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
-}
-
-.login-title {
-  font-family: font_B, sans-serif;
-  font-size: 36px;
-  color: #fff;
-  margin: 0 0 4px;
-  letter-spacing: 2px;
-}
-
-.login-subtitle {
-  font-family: font_R, sans-serif;
-  font-size: 13px;
-  color: $text-muted;
-  margin: 0;
-}
-
-// ─── Body ────────────────────────────────────────────────
-.login-body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-// ─── Input Groups ────────────────────────────────────────
-.input-group-custom {
-  position: relative;
-  display: flex;
-  align-items: center;
-  background: $input-bg;
-  border: 1px solid $input-border;
-  border-radius: 14px;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
-
-  &:focus-within {
-    border-color: $input-focus-border;
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
-  }
-}
-
-.input-icon {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin-left: 16px;
-  color: $text-muted;
-  font-size: 14px;
-  transition: color 0.25s ease;
-}
-
-.input-group-custom:focus-within .input-icon {
-  color: $text-light;
-}
-
-.login-input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  outline: none;
-  padding: 14px 12px;
-  font-family: font_P, sans-serif;
-  font-size: 14px;
-  color: #fff;
-  min-width: 0;
-
-  &::placeholder {
-    color: $text-muted;
-    font-size: 13px;
-  }
-
-  &:-webkit-autofill {
-    -webkit-box-shadow: 0 0 0 100px rgba(255, 255, 255, 0.05) inset;
-    -webkit-text-fill-color: #fff;
-    border-radius: 14px;
-  }
-}
-
-// ─── Eye Toggle ──────────────────────────────────────────
-.eye-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  margin-right: 4px;
-  background: transparent;
-  border: none;
-  color: $text-muted;
-  font-size: 14px;
-  cursor: pointer;
-  border-radius: 50%;
-  transition: background 0.2s ease, color 0.2s ease;
-  padding: 0;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: $text-light;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $input-focus-border;
-    outline-offset: 2px;
-  }
-}
-
-// ─── Login Button ────────────────────────────────────────
-.login-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  padding: 14px 24px;
-  margin-top: 4px;
-  background: linear-gradient(135deg, $primary 0%, $primary-light 100%);
-  border: none;
-  border-radius: 14px;
-  color: #fff;
-  font-family: font_M, sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.25s ease;
-  letter-spacing: 0.5px;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(11, 52, 95, 0.4);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-
-  .btn-arrow {
-    font-size: 13px;
-    transition: transform 0.25s ease;
-  }
-
-  &:hover .btn-arrow {
-    transform: translateX(4px);
-  }
-}
-
-// ─── Hint ────────────────────────────────────────────────
-.login-hint {
-  text-align: center;
-  font-family: font_R, sans-serif;
-  font-size: 12px;
-  color: $text-muted;
-  margin: 4px 0 0;
-
-  .hint-icon {
-    margin-right: 6px;
-    font-size: 11px;
-  }
-
-  strong {
-    color: $text-light;
-    font-family: font_M, sans-serif;
-  }
-}
-
-// ─── Footer ──────────────────────────────────────────────
-.login-footer {
-  text-align: center;
-  margin-top: 28px;
-}
-
-.copyright {
-  font-family: font_R, sans-serif;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.3);
-  margin: 0;
-}
-
-// ─── Animations ──────────────────────────────────────────
-@keyframes fadeUp {
-  0% {
-    opacity: 0;
-    transform: translateY(24px) scale(0.97);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-
-
-// ─── Responsive ──────────────────────────────────────────
-@media (max-width: 480px) {
-  .login-card-inner {
-    padding: 36px 24px 24px;
-  }
-
-  .login-title {
-    font-size: 28px;
-  }
-
-  .login-logo {
-    width: 56px;
-  }
+@media (max-width: 520px) {
+  .login-page { padding: 14px; }
+  .login-shell { border-radius: 16px; }
+  .brand-panel { min-height: 240px; padding: 24px; }
+  .brand-logo { width: 60px; margin-bottom: 16px; }
+  .brand-title { font-size: 30px; }
+  .brand-meta { gap: 8px; }
+  .meta-item { width: 100%; justify-content: center; }
+  .form-panel { padding: 24px 18px 28px; }
+  .form-title { font-size: 28px; }
+  .login-toast { left: 14px; right: 14px; min-width: 0; max-width: none; }
 }
 </style>

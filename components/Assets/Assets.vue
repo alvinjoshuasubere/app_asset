@@ -111,147 +111,95 @@
       <b-container fluid>
         <!-- Asset Details Section -->
         <div class="asset-details-section">
-          <div class="section-header">
-            <i class="fas fa-chart-line"></i>
-            <span class="section-title">Asset Details</span>
-          </div>
-          <div class="asset-info-card">
-            <p class="property-no">{{ assetDetails.PropertyNo }}</p>
-            <h5 class="asset-title">{{ assetDetails.Description }}</h5>
-            <p class="office-name">{{ assetDetails.Office }}</p>
+          <div class="asset-details-header">
+            <div>
+              <p class="property-no mb-1">{{ assetDetails.PropertyNo || "—" }}</p>
+              <h5 class="asset-title mb-1">{{ assetDetails.Description || "—" }}</h5>
+              <span class="text-muted small">{{ assetDetails.Office || "No office assigned" }}</span>
+            </div>
             <b-badge variant="primary" class="date-badge">
               <template v-if="assetDetails.date_validity">
-                Until {{ formatDate(assetDetails.date_validity) }}
+                Warranty: {{ formatDate(assetDetails.date_validity) }}
               </template>
               <template v-else>No warranty date</template>
             </b-badge>
           </div>
-          <div class="info-grid">
-            <div class="info-item">
-              <div class="info-label">
-                <i class="fas fa-credit-card"></i><span>General Account</span>
-              </div>
-              <p class="info-value">{{ assetDetails.AccountTitle }}</p>
+          <div class="asset-detail-grid">
+            <div class="detail-cell">
+              <span class="detail-label">General Account</span>
+              <span class="detail-value">{{ assetDetails.AccountTitle || "—" }}</span>
             </div>
-            <div class="info-item">
-              <div class="info-label">
-                <i class="fas fa-layer-group"></i><span>Category</span>
-              </div>
-              <p class="info-value">{{ assetDetails.Category || "N/A" }}</p>
+            <div class="detail-cell">
+              <span class="detail-label">Category</span>
+              <span class="detail-value">{{ assetDetails.Category || "—" }}</span>
             </div>
-            <div class="info-item">
-              <div class="info-label">
-                <i class="fas fa-tags"></i><span>Subcategory</span>
-              </div>
-              <p class="info-value">{{ assetDetails.Subcategory }}</p>
+            <div class="detail-cell">
+              <span class="detail-label">Subcategory</span>
+              <span class="detail-value">{{ assetDetails.Subcategory || "—" }}</span>
             </div>
-            <div class="info-item">
-              <div class="info-label">
-                <i class="far fa-calendar-alt"></i><span>Date Acquired</span>
-              </div>
-              <p class="info-value">
-                {{ formatDate(assetDetails.DateAcquired) }}
-              </p>
+            <div class="detail-cell">
+              <span class="detail-label">Date Acquired</span>
+              <span class="detail-value">{{ formatDate(assetDetails.DateAcquired) || "—" }}</span>
             </div>
-            <div class="info-item">
-              <div class="info-label">
-                <i class="fas fa-money-bill-wave"></i><span>Unit Cost</span>
-              </div>
-              <p class="info-value">
-                {{ formatCurrency(assetDetails.UnitCost) }}
-              </p>
+            <div class="detail-cell">
+              <span class="detail-label">Unit Cost</span>
+              <span class="detail-value">{{ formatCurrency(assetDetails.UnitCost) || "—" }}</span>
+            </div>
+            <div class="detail-cell">
+              <span class="detail-label">Status</span>
+              <span class="detail-value">{{ assetDetails.Status || "—" }}</span>
             </div>
           </div>
         </div>
 
         <!-- Action Buttons -->
-        <div class="text-center my-3">
-          <b-button
-            size="sm"
-            :disabled="!assetDetails.IsAssigned"
-            class="primaryBtn mr-1"
-            @click="showUnassignSection"
-          >
-            <font-awesome-icon icon="user-minus" class="mr-2" />Unassign
+        <div class="asset-action-bar">
+          <b-button size="sm" :disabled="!assetDetails.IsAssigned" class="primaryBtn mr-1" @click="showUnassignSection">
+            <font-awesome-icon icon="user-minus" class="mr-1" />Unassign
           </b-button>
-          <b-button
-            size="sm"
-            :disabled="!assetDetails.IsAssigned"
-            class="primaryBtn mr-1"
-            @click="showTransferSection"
-          >
-            <font-awesome-icon icon="right-left" class="mr-2" />Transfer
+          <b-button size="sm" :disabled="!assetDetails.IsAssigned" class="primaryBtn mr-1" @click="showTransferSection">
+            <font-awesome-icon icon="right-left" class="mr-1" />Transfer
           </b-button>
-          <b-button
-            size="sm"
-            :disabled="assetDetails.IsAssigned"
-            class="primaryBtn mr-1"
-            @click="showAssignNewSection"
-          >
-            <font-awesome-icon icon="user-plus" class="mr-2" />Assign
+          <b-button size="sm" :disabled="assetDetails.IsAssigned" class="primaryBtn mr-1" @click="showAssignNewSection">
+            <font-awesome-icon icon="user-plus" class="mr-1" />Assign
           </b-button>
-          <b-button
-            v-if="associatedIctAssets.length > 0"
-            size="sm"
-            variant="info"
-            class="mr-1"
-            @click="openAssociatedIctModal"
-          >
-            <font-awesome-icon icon="link" class="mr-2" />Associated ICT Assets
-            ({{ associatedIctAssets.length }})
+          <b-button v-if="associatedIctAssets.length > 0" size="sm" variant="outline-info" @click="openAssociatedIctModal">
+            <font-awesome-icon icon="link" class="mr-1" />Associated ICT ({{ associatedIctAssets.length }})
           </b-button>
         </div>
-
-        <hr />
 
         <!-- Current Assignment Info -->
         <div class="assignment-section" v-if="assetDetails.IsAssigned">
-          <div class="section-header">
+          <div class="section-header mb-2">
             <i class="fas fa-clipboard-list"></i>
             <span class="section-title">Current Assignment</span>
           </div>
-          <div class="assignment-info mb-3">
-            <div class="assignment-row mb-2">
-              <div class="assignment-item">
-                <h6 class="assignment-label">Accountable Employee</h6>
-                <p class="assignment-value">
-                  {{ assetDetails.EmployeeAssigned || "N/A" }}
-                </p>
-              </div>
-              <div class="assignment-item">
-                <h6 class="assignment-label">Actual User</h6>
-                <p class="assignment-value">
-                  {{ assetDetails.EmployeeUser || "N/A" }}
-                </p>
-              </div>
-            </div>
-            <div class="assignment-row mb-2">
-              <div class="assignment-item">
-                <h6 class="assignment-label">Department</h6>
-                <p class="assignment-value">
-                  {{ assetDetails.OfficeName || "N/A" }}
-                </p>
-              </div>
-              <div class="assignment-item">
-                <h6 class="assignment-label">Location</h6>
-                <p class="assignment-value">
-                  {{ assetDetails.Location || "N/A" }}
-                </p>
-              </div>
-            </div>
-            <div class="assignment-row">
-              <div class="assignment-item full-width">
-                <h6 class="assignment-label">Status</h6>
-                <b-badge
-                  :variant="assetDetails.IsOutside ? 'warning' : 'success'"
-                  class="status-badge"
-                >
-                  {{ assetDetails.IsOutside ? "OUTSIDE" : "ON PREMISES" }}
-                </b-badge>
-              </div>
-            </div>
-          </div>
+          <table class="asset-detail-table">
+            <tbody>
+              <tr>
+                <th>Accountable Employee</th>
+                <td>{{ assetDetails.EmployeeAssigned || "—" }}</td>
+                <th>Actual User</th>
+                <td>{{ assetDetails.EmployeeUser || "—" }}</td>
+              </tr>
+              <tr>
+                <th>Department</th>
+                <td>{{ assetDetails.OfficeName || "—" }}</td>
+                <th>Location</th>
+                <td>{{ assetDetails.Location || "—" }}</td>
+              </tr>
+              <tr>
+                <th>Status</th>
+                <td colspan="3">
+                  <b-badge :variant="assetDetails.IsOutside ? 'warning' : 'success'" class="status-badge">
+                    {{ assetDetails.IsOutside ? "OUTSIDE" : "ON PREMISES" }}
+                  </b-badge>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+        <div v-else class="text-muted small py-2 mb-2">No current assignment.</div>
 
         <!-- ── UNASSIGN PANEL ── -->
         <b-collapse id="panel-unassign" v-model="showUnassignPanel">
@@ -2051,7 +1999,7 @@
               <div class="asset-tabs">
                 <button
                   :class="['tab-button', { active: activeTab === 'all' }]"
-                  @click="activeTab = 'all'"
+                  @click="selectTab('all')"
                 >
                   All Assets
                 </button>
@@ -2060,13 +2008,13 @@
                     'tab-button',
                     { active: activeTab === 'new-pending' },
                   ]"
-                  @click="activeTab = 'new-pending'"
+                  @click="selectTab('new-pending')"
                 >
                   Incoming Assets
                 </button>
                 <button
                   :class="['tab-button', { active: activeTab === 'ict' }]"
-                  @click="activeTab = 'ict'"
+                  @click="selectTab('ict')"
                 >
                   ICT Assets
                 </button>
@@ -2222,13 +2170,13 @@
           <b-table
             id="assetTable"
             ref="assetTable"
-            class="tableAsset mt-4"
+            class="tableAsset mt-4 asset-main-table"
             style="font-size: 12px"
             head-variant="light"
             show-empty
-            stacked="md"
+            responsive
             small
-            sticky-header
+            sticky-header="62vh"
             no-border-collapse
             hover
             selectable
@@ -2248,6 +2196,12 @@
                 v-model="row.item.selected"
                 @change="toggleSelection(row.item)"
               ></b-form-checkbox>
+            </template>
+            <template #empty>
+              <div class="text-center text-muted py-4">
+                <div v-if="!tabLoaded">Select a tab to load assets.</div>
+                <div v-else>No assets found.</div>
+              </div>
             </template>
             <template #table-busy>
               <div class="text-center text-secondary my-2">
@@ -2300,6 +2254,12 @@
             </template>
             <template v-slot:cell(DateDeployed)="row">
               {{ formatDate(row.item.DateDeployed) }}
+            </template>
+            <template v-slot:cell(UnitCost)="row">
+              {{ formatCurrency(row.item.UnitCost) }}
+            </template>
+            <template v-slot:cell(TotalCost)="row">
+              {{ formatCurrency(row.item.TotalCost) }}
             </template>
             <template v-slot:cell(IsAssigned)="row">
               <b-form-checkbox
@@ -2441,6 +2401,7 @@ export default {
       accountFilter: null,
       departmentFilter: null,
       activeTab: "all", // Track which tab is selected: 'all' or 'new-pending'
+      tabLoaded: false,
       encodedIncomingIds: [],
       encodingIncoming: null,
       selectedItems: [],
@@ -2452,52 +2413,14 @@ export default {
         message: "",
       },
       fields: [
-        {
-          key: "selected",
-          label: "",
-          class: "text-center",
-          thStyle: { width: "5%" },
-        },
-        {
-          key: "AccountTitle",
-          label: "Account Title",
-          sortable: true,
-          sortDirection: "desc",
-          class: "text-left",
-          thStyle: { width: "20%" },
-        },
-        {
-          key: "Category",
-          label: "Subcategory",
-          sortable: true,
-          sortDirection: "desc",
-          class: "text-left",
-          thStyle: { width: "20%" },
-        },
-        {
-          key: "Description",
-          label: "Description",
-          sortable: true,
-          sortDirection: "desc",
-          thStyle: { width: "30%" },
-          class: "text-left",
-        },
-        {
-          key: "PropertyNo",
-          label: "Property No.",
-          sortable: true,
-          sortDirection: "desc",
-          class: "text-left",
-        },
-        {
-          key: "Status",
-          label: "Status",
-          sortable: true,
-          sortDirection: "desc",
-          class: "text-left",
-        },
-        { key: "IsAssigned", label: "Assigned", class: "text-center" },
-        { key: "actions", label: "", sortable: true, class: "text-center" },
+        { key: "selected", label: "", class: "text-center", thStyle: { width: "40px" } },
+        { key: "AccountTitle", label: "Account Title", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "16%" } },
+        { key: "Category", label: "Subcategory", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "14%" } },
+        { key: "Description", label: "Description", sortable: true, sortDirection: "desc", class: "text-left td-description", thStyle: { width: "38%" } },
+        { key: "PropertyNo", label: "Property No.", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "12%" } },
+        { key: "Status", label: "Status", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "9%" } },
+        { key: "IsAssigned", label: "Assigned", class: "text-center", thStyle: { width: "70px" } },
+        { key: "actions", label: "", class: "text-center", thStyle: { width: "50px" } },
       ],
       assetInfo: {
         status: "Serviceable",
@@ -2667,19 +2590,19 @@ export default {
     },
     ictFields() {
       return [
-        { key: "Description", label: "Description", sortable: true, class: "text-left" },
-        { key: "AccountTitle", label: "Account", sortable: true, class: "text-left" },
-        { key: "Category", label: "Subcategory", sortable: true, class: "text-left" },
-        { key: "Tag", label: "Tag", sortable: true, class: "text-left" },
-        { key: "Model", label: "Model", sortable: true, class: "text-left" },
-        { key: "SerialNumber", label: "Serial No.", sortable: true, class: "text-left" },
-        { key: "DateAcquired", label: "Date Acquired", sortable: true, class: "text-left" },
-        { key: "DateDeployed", label: "Date Deployed", sortable: true, class: "text-left" },
-        { key: "Qty", label: "Qty", sortable: true, class: "text-center" },
-        { key: "UnitCost", label: "Unit Cost", sortable: true, class: "text-right" },
-        { key: "TotalCost", label: "Total Cost", sortable: true, class: "text-right" },
-        { key: "Status", label: "Status", sortable: true, class: "text-left" },
-        { key: "actions", label: "", class: "text-center" },
+        { key: "Description", label: "Description", sortable: true, class: "text-left td-description", thStyle: { width: "22%" } },
+        { key: "AccountTitle", label: "Account", sortable: true, class: "text-left", thStyle: { width: "12%" } },
+        { key: "Category", label: "Subcategory", sortable: true, class: "text-left", thStyle: { width: "10%" } },
+        { key: "Tag", label: "Tag", sortable: true, class: "text-left", thStyle: { width: "7%" } },
+        { key: "Model", label: "Model", sortable: true, class: "text-left", thStyle: { width: "7%" } },
+        { key: "SerialNumber", label: "Serial No.", sortable: true, class: "text-left", thStyle: { width: "8%" } },
+        { key: "DateAcquired", label: "Acquired", sortable: true, class: "text-left text-nowrap", thStyle: { width: "8%" } },
+        { key: "DateDeployed", label: "Deployed", sortable: true, class: "text-left text-nowrap", thStyle: { width: "8%" } },
+        { key: "Qty", label: "Qty", sortable: true, class: "text-center", thStyle: { width: "4%" } },
+        { key: "UnitCost", label: "Unit Cost", sortable: true, class: "text-right text-nowrap", thStyle: { width: "7%" } },
+        { key: "TotalCost", label: "Total", sortable: true, class: "text-right text-nowrap", thStyle: { width: "7%" } },
+        { key: "Status", label: "Status", sortable: true, class: "text-left", thStyle: { width: "6%" } },
+        { key: "actions", label: "", class: "text-center", thStyle: { width: "52px" } },
       ];
     },
     associatedIctFields() {
@@ -2861,23 +2784,21 @@ export default {
   watch: {
     filter: {
       handler() {
-        this.getAllAssets();
+        if (this.tabLoaded) this.getAllAssets();
       },
-      immediate: true,
     },
     activeTab() {
       this.currentPage = 1;
       this.selectedItems = [];
       this.selectAll = false;
       this.sortBy = this.activeTab === "ict" ? "Description" : "PropertyNo";
-      this.getAllAssets();
     },
     statusFilter() {
       this.currentPage = 1;
     },
     accountFilter() {
       this.currentPage = 1;
-      this.getAllAssets();
+      if (this.tabLoaded) this.getAllAssets();
     },
     departmentFilter() {
       this.currentPage = 1;
@@ -3289,6 +3210,12 @@ export default {
       return this.isMissingAssetSubcategory(item)
         ? "row-needs-subcategory"
         : "";
+    },
+    async selectTab(tab) {
+      if (this.activeTab === tab && this.tabLoaded) return;
+      this.activeTab = tab;
+      this.tabLoaded = true;
+      await this.getAllAssets();
     },
     async getAllAssets() {
       this.isBusy = true;

@@ -2222,24 +2222,13 @@
               <b-badge :variant="assetStatusVariant(row.item.Status)" class="asset-normal-status">{{ row.item.Status || "Unknown" }}</b-badge>
             </template>
             <template v-slot:cell(Category)="row">
-              <div class="d-flex align-items-center flex-wrap">
-                <span>
-                  <span class="asset-primary">{{ row.item.Subcategory || "—" }}</span>
-                  <br />
-                  <small>{{
-                    row.item.Category ? `(${row.item.Category})` : ""
-                  }}</small><div v-if="activeTab === 'ict'" class="asset-secondary">{{ row.item.AccountCode }} {{ row.item.AccountTitle }}</div>
-                </span>
-                <b-badge
-                  v-if="isMissingAssetSubcategory(row.item)"
-                  v-b-tooltip.hover
-                  title="This asset needs a Subcategory value"
-                  variant="warning"
-                  class="ml-1 subcategory-warning-badge"
-                >
-                  <font-awesome-icon icon="circle-exclamation" class="mr-1" />
-                  Needs Subcategory
-                </b-badge>
+              <div class="asset-info-block">
+                <div class="asset-primary">{{ row.item.Subcategory || row.item.Category || "Unclassified" }}</div>
+                <div class="asset-secondary" v-if="row.item.Category && row.item.Subcategory">{{ row.item.Category }}</div>
+                <div class="asset-secondary">{{ row.item.Description || "—" }}</div>
+                <div class="asset-secondary" v-if="row.item.AccountCode || row.item.AccountTitle">{{ row.item.AccountCode }} {{ row.item.AccountTitle }}</div>
+                <div class="asset-secondary" v-if="activeTab === 'ict' && row.item.Model">Model: {{ row.item.Model }}</div>
+                <b-badge v-if="isMissingAssetSubcategory(row.item)" variant="warning" class="subcategory-warning-badge">Needs Subcategory</b-badge>
               </div>
             </template>
             <template v-slot:cell(AccountTitle)="row">
@@ -2583,21 +2572,23 @@ export default {
     tableFields() {
       if (this.activeTab === "ict") return this.ictFields;
       const incoming = this.activeTab === "new-pending";
-      return this.fields.filter(field => !incoming || field.key !== "IsAssigned").map(field => {
-        if (field.key === "PropertyNo") return { ...field, label: incoming ? "PR / PO No." : "Property No.", thStyle: { width: incoming ? "25%" : "23%" } };
-        if (field.key === "Description") return { ...field, label: "Asset Details", thStyle: { width: incoming ? "35%" : "29%" } };
-        return field;
-      });
+      return [
+        { key: "selected", label: "", thStyle: { width: "36px" } },
+        { key: "PropertyNo", label: incoming ? "PR / PO No." : "Property No.", sortable: true, thStyle: { width: "23%" } },
+        { key: "Category", label: "Asset Information", sortable: true },
+        { key: "Status", label: "Status", sortable: true, thStyle: { width: "16%" } },
+        ...(!incoming ? [{ key: "IsAssigned", label: "Assignment", thStyle: { width: "14%" } }] : []),
+        { key: "actions", label: "", class: "text-center", thStyle: { width: "42px" } }
+      ];
     },
     ictFields() {
       return [
         { key: "Tag", label: "Asset Tag / Serial", sortable: true, thStyle: { width: "21%" } },
-        { key: "Description", label: "Asset Details", sortable: true, class: "td-description", thStyle: { width: "27%" } },
-        { key: "Category", label: "Classification", sortable: true, thStyle: { width: "17%" } },
-        { key: "DateAcquired", label: "Dates", sortable: true, thStyle: { width: "14%" } },
-        { key: "TotalCost", label: "Value", sortable: true, class: "text-right", thStyle: { width: "12%" } },
-        { key: "Status", label: "Status", sortable: true },
-        { key: "actions", label: "", class: "text-center", thStyle: { width: "42px" } },
+        { key: "Category", label: "Asset Information", sortable: true },
+        { key: "DateAcquired", label: "Dates", sortable: true, thStyle: { width: "15%" } },
+        { key: "TotalCost", label: "Value", sortable: true, thStyle: { width: "15%" } },
+        { key: "Status", label: "Status", sortable: true, thStyle: { width: "14%" } },
+        { key: "actions", label: "", class: "text-center", thStyle: { width: "42px" } }
       ];
     },
     associatedIctFields() {
@@ -4681,4 +4672,11 @@ export default {
 .mainContainer #assetTable .asset-normal-status.badge-primary { background:#1559a6; color:white; }
 .mainContainer #assetTable .asset-normal-status.badge-secondary { background:#64748b; color:white; }
 @media(max-width:1000px){.mainContainer #assetTable tbody td,.mainContainer #assetTable thead th{padding:7px 4px}}
+</style>
+
+<style>
+.mainContainer #assetTable .asset-info-block { display:block; min-width:0; line-height:1.45; overflow-wrap:anywhere; }
+.mainContainer #assetTable .asset-info-block .asset-primary { font-size:13px; font-weight:600; }
+.mainContainer #assetTable .asset-info-block .asset-secondary { font-size:11px; color:#52657b; margin-top:2px; }
+.mainContainer #assetTable .asset-info-block .badge { margin-top:4px; }
 </style>

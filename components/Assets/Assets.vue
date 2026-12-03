@@ -4680,3 +4680,14 @@ export default {
 .mainContainer #assetTable .asset-info-block .asset-secondary { font-size:11px; color:#52657b; margin-top:2px; }
 .mainContainer #assetTable .asset-info-block .badge { margin-top:4px; }
 </style>
+
+<style>
+.mainContainer #assetTable { border:0 !important; }
+.mainContainer #assetTable thead th { border:0 !important; border-bottom:1px solid #dce3eb !important; }
+.mainContainer #assetTable tbody td { border:0 !important; border-bottom:1px solid #edf0f4 !important; padding-top:13px; padding-bottom:13px; }
+.mainContainer #assetTable tbody tr:last-child td { border-bottom:0 !important; }
+.mainContainer #assetTable .asset-info-block .asset-primary { margin-bottom:5px; }
+.mainContainer #assetTable .asset-info-block .asset-secondary { margin-top:3px; line-height:1.5; }
+.mainContainer #assetTable .asset-info-block .asset-secondary + .asset-secondary { padding-top:4px; margin-top:4px; border-top:1px solid #edf0f4; }
+.mainContainer #assetTable .asset-identity-copy .asset-secondary { margin-top:5px; }
+</style>

@@ -2211,7 +2211,7 @@
             </template>
             <template v-slot:cell(Tag)="row">
               <div class="asset-identity">
-                <span class="asset-identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+                
                 <div class="asset-identity-copy">
                   <div class="asset-primary">{{ row.item.Tag || "—" }}</div>
                   <div v-if="row.item.SerialNumber" class="asset-secondary">Serial: {{ row.item.SerialNumber }}</div>
@@ -2219,7 +2219,7 @@
               </div>
             </template>
             <template v-slot:cell(Status)="row">
-              <span class="asset-status-pill" :class="{ 'asset-status-good': String(row.item.Status || '').toLowerCase() === 'serviceable', 'asset-status-bad': String(row.item.Status || '').toLowerCase() === 'unserviceable' }"><span class="asset-status-dot"></span>{{ row.item.Status || "—" }}</span>
+              <b-badge :variant="assetStatusVariant(row.item.Status)" class="asset-normal-status">{{ row.item.Status || "Unknown" }}</b-badge>
             </template>
             <template v-slot:cell(Category)="row">
               <div class="d-flex align-items-center flex-wrap">
@@ -2249,7 +2249,7 @@
             </template>
             <template v-slot:cell(PropertyNo)="row">
               <div class="asset-identity">
-                <span class="asset-identity-icon" :class="{ 'asset-incoming-icon': isIncoming(row.item) }" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path v-if="isIncoming(row.item)" d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/><path v-else d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg></span>
+                
                 <div class="asset-identity-copy">
                   <div class="asset-primary">{{ isIncoming(row.item) ? (row.item.PrNo || "—") : (row.item.PropertyNo || "—") }}</div>
                   <div class="asset-secondary" v-if="isIncoming(row.item) && row.item.PONo">PO: {{ row.item.PONo }}</div>
@@ -2875,6 +2875,14 @@ export default {
   },
 
   methods: {
+    assetStatusVariant(status) {
+      const value = String(status || "").trim().toLowerCase();
+      if (value === "serviceable") return "success";
+      if (value === "unserviceable") return "danger";
+      if (value === "pending") return "warning";
+      if (value === "new") return "primary";
+      return "secondary";
+    },
     // generateAssetTag() {
     //   const subcategoryPrefixMap = {
     //     CPU: "KC",
@@ -4657,4 +4665,20 @@ export default {
   font-size: 10px;
   white-space: nowrap;
 }
+</style>
+
+<style>
+.mainContainer #assetTable { border-collapse: collapse; table-layout: fixed !important; width:100% !important; min-width:0 !important; }
+.mainContainer #assetTable thead th { background:#edf1f5 !important; color:#334155 !important; text-transform:none; letter-spacing:0; font-size:12px !important; font-weight:600; padding:10px 8px; border:1px solid #e2e7ee !important; }
+.mainContainer #assetTable tbody td { padding:10px 8px; font-size:12px; border:1px solid #e8ecf1 !important; vertical-align:middle; }
+.mainContainer #assetTable .asset-identity { display:block; }
+.mainContainer #assetTable .asset-primary,.mainContainer #assetTable td b { font-size:12px; font-weight:600; color:#243951; }
+.mainContainer #assetTable .asset-secondary { font-size:11px; color:#52657b; margin-top:2px; }
+.mainContainer #assetTable .asset-normal-status { display:inline-block; font-size:11px; font-weight:600; padding:4px 7px; border-radius:4px; white-space:normal; }
+.mainContainer #assetTable .asset-normal-status.badge-success { background:#198754; color:white; }
+.mainContainer #assetTable .asset-normal-status.badge-danger { background:#c03939; color:white; }
+.mainContainer #assetTable .asset-normal-status.badge-warning { background:#ffdf85; color:#664600; }
+.mainContainer #assetTable .asset-normal-status.badge-primary { background:#1559a6; color:white; }
+.mainContainer #assetTable .asset-normal-status.badge-secondary { background:#64748b; color:white; }
+@media(max-width:1000px){.mainContainer #assetTable tbody td,.mainContainer #assetTable thead th{padding:7px 4px}}
 </style>

@@ -2172,7 +2172,7 @@
           <b-table
             id="assetTable"
             ref="assetTable"
-            class="tableAsset asset-main-table" :class="{ 'asset-ict-table': activeTab === 'ict' }"
+            class="tableAsset asset-main-table" :class="{ 'asset-ict-table': activeTab === 'ict', 'asset-incoming-table': activeTab === 'new-pending' }"
             style="font-size: 12px"
             head-variant="light"
             show-empty
@@ -2210,8 +2210,13 @@
               <div v-if="activeTab === 'ict' && row.item.Model" class="asset-secondary">Model: {{ row.item.Model }}</div>
             </template>
             <template v-slot:cell(Tag)="row">
-              <div class="asset-primary">{{ row.item.Tag || "—" }}</div>
-              <div v-if="row.item.SerialNumber" class="asset-secondary">Serial: {{ row.item.SerialNumber }}</div>
+              <div class="asset-identity">
+                <span class="asset-identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+                <div class="asset-identity-copy">
+                  <div class="asset-primary">{{ row.item.Tag || "—" }}</div>
+                  <div v-if="row.item.SerialNumber" class="asset-secondary">Serial: {{ row.item.SerialNumber }}</div>
+                </div>
+              </div>
             </template>
             <template v-slot:cell(Status)="row">
               <span class="asset-status-pill" :class="{ 'asset-status-good': String(row.item.Status || '').toLowerCase() === 'serviceable', 'asset-status-bad': String(row.item.Status || '').toLowerCase() === 'unserviceable' }"><span class="asset-status-dot"></span>{{ row.item.Status || "—" }}</span>
@@ -2244,7 +2249,7 @@
             </template>
             <template v-slot:cell(PropertyNo)="row">
               <div class="asset-identity">
-                <span class="asset-identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg></span>
+                <span class="asset-identity-icon" :class="{ 'asset-incoming-icon': isIncoming(row.item) }" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path v-if="isIncoming(row.item)" d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/><path v-else d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg></span>
                 <div class="asset-identity-copy">
                   <div class="asset-primary">{{ isIncoming(row.item) ? (row.item.PrNo || "—") : (row.item.PropertyNo || "—") }}</div>
                   <div class="asset-secondary" v-if="isIncoming(row.item) && row.item.PONo">PO: {{ row.item.PONo }}</div>
@@ -2267,12 +2272,7 @@
               <div v-if="activeTab === 'ict'" class="asset-secondary">Qty: {{ row.item.Qty }}<br>Unit: {{ formatCurrency(row.item.UnitCost) }}</div>
             </template>
             <template v-slot:cell(IsAssigned)="row">
-              <b-form-checkbox
-                v-model="row.item.IsAssigned"
-                :checked="row.item.IsAssigned"
-                disabled
-                class="mr-2"
-              ></b-form-checkbox>
+              <span class="asset-assignment" :class="{ 'asset-assignment-active': row.item.IsAssigned }">{{ row.item.IsAssigned ? "Assigned" : "Unassigned" }}</span>
             </template>
             <template v-slot:cell(actions)="row">
               
@@ -2416,7 +2416,7 @@ export default {
         { key: "Description", label: "Description", sortable: true, class: "text-left td-description", thStyle: { width: "27%" } },
         { key: "AccountTitle", label: "Account", sortable: true, class: "text-left", thStyle: { width: "16%" } },
         { key: "Status", label: "Status", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "9%" } },
-        { key: "IsAssigned", label: "Assigned", class: "text-center", thStyle: { width: "60px" } },
+        { key: "IsAssigned", label: "Assigned", class: "text-center", thStyle: { width: "78px" } },
         { key: "actions", label: "", class: "text-center", thStyle: { width: "42px" } },
       ],
       assetInfo: {
@@ -2582,20 +2582,18 @@ export default {
   computed: {
     tableFields() {
       if (this.activeTab === "ict") return this.ictFields;
-      if (this.activeTab !== "new-pending") return this.fields;
-      return this.fields
-        .filter((field) => field.key !== "IsAssigned")
-        .map((field) =>
-          field.key === "PropertyNo"
-            ? { ...field, label: "PR / PO No." }
-            : field
-        );
+      const incoming = this.activeTab === "new-pending";
+      return this.fields.filter(field => !incoming || field.key !== "IsAssigned").map(field => {
+        if (field.key === "PropertyNo") return { ...field, label: incoming ? "PR / PO No." : "Property No.", thStyle: { width: incoming ? "25%" : "23%" } };
+        if (field.key === "Description") return { ...field, label: "Asset Details", thStyle: { width: incoming ? "35%" : "29%" } };
+        return field;
+      });
     },
     ictFields() {
       return [
-        { key: "Tag", label: "Asset Tag / Serial", sortable: true, thStyle: { width: "17%" } },
-        { key: "Description", label: "Asset Details", sortable: true, class: "td-description", thStyle: { width: "25%" } },
-        { key: "Category", label: "Classification", sortable: true, thStyle: { width: "16%" } },
+        { key: "Tag", label: "Asset Tag / Serial", sortable: true, thStyle: { width: "21%" } },
+        { key: "Description", label: "Asset Details", sortable: true, class: "td-description", thStyle: { width: "27%" } },
+        { key: "Category", label: "Classification", sortable: true, thStyle: { width: "17%" } },
         { key: "DateAcquired", label: "Dates", sortable: true, thStyle: { width: "14%" } },
         { key: "TotalCost", label: "Value", sortable: true, class: "text-right", thStyle: { width: "12%" } },
         { key: "Status", label: "Status", sortable: true },
@@ -4147,6 +4145,13 @@ export default {
 .asset-status-bad { background: #fceeee; color: #a53030; }
 .mainContainer #assetTable .asset-action-toggle { background: #f0f3f6; border-radius: 7px; color: #173b68; }
 @media(max-width: 1000px) { .asset-identity-icon { display: none; } .mainContainer #assetTable tbody td { padding: 10px 4px; } }
+
+.mainContainer #assetTable.asset-incoming-table .td-description { width: 35%; }
+.mainContainer #assetTable.asset-ict-table .td-description { width: 27%; }
+.asset-incoming-icon { background: #0b345f; }
+.asset-assignment { font-size: 11px; color: #637286; }
+.asset-assignment-active { color: #167344; font-weight: 600; }
+.mainContainer #assetTable .asset-identity-copy .asset-primary { line-height: 1.5; }
 </style></head><body>${qrCodesHtml}</body></html>`;
     },
 

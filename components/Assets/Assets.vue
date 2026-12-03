@@ -154,18 +154,13 @@
 
         <!-- Action Buttons -->
         <div class="asset-action-bar">
-          <b-button size="sm" :disabled="!assetDetails.IsAssigned" class="primaryBtn mr-1" @click="showUnassignSection">
-            <font-awesome-icon icon="user-minus" class="mr-1" />Unassign
-          </b-button>
-          <b-button size="sm" :disabled="!assetDetails.IsAssigned" class="primaryBtn mr-1" @click="showTransferSection">
-            <font-awesome-icon icon="right-left" class="mr-1" />Transfer
-          </b-button>
-          <b-button size="sm" :disabled="assetDetails.IsAssigned" class="primaryBtn mr-1" @click="showAssignNewSection">
-            <font-awesome-icon icon="user-plus" class="mr-1" />Assign
-          </b-button>
-          <b-button v-if="associatedIctAssets.length > 0" size="sm" variant="outline-info" @click="openAssociatedIctModal">
-            <font-awesome-icon icon="link" class="mr-1" />Associated ICT ({{ associatedIctAssets.length }})
-          </b-button>
+          <b-dropdown right no-caret variant="outline-primary" boundary="viewport">
+            <template #button-content><span aria-hidden="true">&#8942;</span> Actions</template>
+            <b-dropdown-item-button :disabled="!assetDetails.IsAssigned" @click="showUnassignSection">Unassign</b-dropdown-item-button>
+            <b-dropdown-item-button :disabled="!assetDetails.IsAssigned" @click="showTransferSection">Transfer</b-dropdown-item-button>
+            <b-dropdown-item-button :disabled="assetDetails.IsAssigned" @click="showAssignNewSection">Assign</b-dropdown-item-button>
+            <b-dropdown-item-button v-if="associatedIctAssets.length > 0" @click="openAssociatedIctModal">Associated ICT ({{ associatedIctAssets.length }})</b-dropdown-item-button>
+          </b-dropdown>
         </div>
 
         <!-- Current Assignment Info -->
@@ -2270,15 +2265,16 @@
               ></b-form-checkbox>
             </template>
             <template v-slot:cell(actions)="row">
-              <template v-if="activeTab !== 'ict'">
-              <b-dropdown class="dropdownBtn" right variant="link" no-caret>
+              
+              <b-dropdown class="dropdownBtn asset-row-actions" right variant="link" no-caret toggle-class="asset-action-toggle" boundary="viewport" @click.native.stop>
                 <template #button-content>
-                  <font-awesome-icon icon="bars" />
+                  <span aria-label="Actions" title="Actions" class="asset-ellipsis">&#8942;</span>
                 </template>
                 <b-dropdown-header class="dropdown-header"
                   >Actions</b-dropdown-header
                 >
-                <template v-if="isIncoming(row.item)">
+                <b-dropdown-item-button v-if="activeTab === 'ict'" @click="openIctEditModal(row)">Edit ICT Asset</b-dropdown-item-button>
+                <template v-else-if="isIncoming(row.item)">
                   <b-dropdown-item-button @click="encodeIncomingAsset(row.item)">
                     <font-awesome-icon
                       icon="circle-plus"
@@ -2311,18 +2307,6 @@
                   </b-dropdown-item-button>
                 </template>
               </b-dropdown>
-              </template>
-              <b-button
-                v-else
-                size="sm"
-                variant="link"
-                class="p-0"
-                v-b-tooltip.hover
-                title="Edit ICT Asset"
-                @click="openIctEditModal(row)"
-              >
-                <font-awesome-icon icon="pen-to-square" class="viewIcon" />
-              </b-button>
             </template>
             <template v-slot:table-caption>
               <b-row align-h="end">
@@ -2590,7 +2574,7 @@ export default {
     },
     ictFields() {
       return [
-        { key: "Description", label: "Description", sortable: true, class: "text-left td-description", thStyle: { width: "22%" } },
+        { key: "Description", label: "Description", sortable: true, class: "text-left td-description", thStyle: { width: "32%" } },
         { key: "AccountTitle", label: "Account", sortable: true, class: "text-left", thStyle: { width: "12%" } },
         { key: "Category", label: "Subcategory", sortable: true, class: "text-left", thStyle: { width: "10%" } },
         { key: "Tag", label: "Tag", sortable: true, class: "text-left", thStyle: { width: "7%" } },
@@ -4593,6 +4577,11 @@ export default {
 </style>
 
 <style>
+#assetTable .td-description { width: 38%; min-width: 230px; font-size: 14px; line-height: 1.5; white-space: normal !important; overflow-wrap: anywhere; }
+#assetTable .asset-action-toggle { width: 32px; min-width: 32px; padding: 2px 6px; color: #0b345f; }
+.asset-ellipsis { font-size: 22px; line-height: 1; display: inline-block; }
+#bv-modal-asset-details .asset-title { font-size: 24px; line-height: 1.4; overflow-wrap: anywhere; white-space: normal; }
+#bv-modal-asset-details .asset-details-header > div { flex: 1; min-width: 0; }
 /* All Assets - rows needing a Subcategory value */
 .row-needs-subcategory,
 .row-needs-subcategory > td {

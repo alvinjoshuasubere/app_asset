@@ -416,11 +416,7 @@ export default {
       this.showLoading = true;
       try {
         const res = await this.$axios.get(
-          `${
-            this.$axios.defaults.baseURL
-          }/file-maintenance/manufacturers/get-all?manufacturer=${
-            ""
-          }&isActive=${this.isActive}`
+          `${this.$axios.defaults.baseURL}/file-maintenance/manufacturers/get-all?manufacturer=&isActive=${this.isActive}`
         );
         this.manufacturersList = res.data || [];
         this.currentPage = 1;

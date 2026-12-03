@@ -2178,7 +2178,6 @@
             show-empty
             responsive
             small
-            sticky-header="62vh"
             no-border-collapse
             hover
             selectable
@@ -2215,7 +2214,7 @@
               <div v-if="row.item.SerialNumber" class="asset-secondary">Serial: {{ row.item.SerialNumber }}</div>
             </template>
             <template v-slot:cell(Status)="row">
-              <span class="asset-primary">{{ row.item.Status || "—" }}</span>
+              <span class="asset-status-pill" :class="{ 'asset-status-good': String(row.item.Status || '').toLowerCase() === 'serviceable', 'asset-status-bad': String(row.item.Status || '').toLowerCase() === 'unserviceable' }"><span class="asset-status-dot"></span>{{ row.item.Status || "—" }}</span>
             </template>
             <template v-slot:cell(Category)="row">
               <div class="d-flex align-items-center flex-wrap">
@@ -2244,18 +2243,14 @@
               <small>{{ row.item.AccountTitle }}</small>
             </template>
             <template v-slot:cell(PropertyNo)="row">
-              <template v-if="isIncoming(row.item)">
-                <b>{{ row.item.PrNo }}</b>
-                <br />
-                <small v-if="row.item.PONo">PO: {{ row.item.PONo }}</small>
-              </template>
-              <template v-else>
-                <b>{{ row.item.PropertyNo }}</b>
-                <br />
-                <small v-if="row.item.AssetTag"
-                  >Asset Tag: {{ row.item.AssetTag }}</small
-                >
-              </template>
+              <div class="asset-identity">
+                <span class="asset-identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg></span>
+                <div class="asset-identity-copy">
+                  <div class="asset-primary">{{ isIncoming(row.item) ? (row.item.PrNo || "—") : (row.item.PropertyNo || "—") }}</div>
+                  <div class="asset-secondary" v-if="isIncoming(row.item) && row.item.PONo">PO: {{ row.item.PONo }}</div>
+                  <div class="asset-secondary" v-else-if="row.item.AssetTag">Tag: {{ row.item.AssetTag }}</div>
+                </div>
+              </div>
             </template>
             <template v-slot:cell(DateAcquired)="row">
               <div class="asset-primary">{{ formatDate(row.item.DateAcquired) }}</div>
@@ -2281,7 +2276,7 @@
             </template>
             <template v-slot:cell(actions)="row">
               
-              <b-dropdown class="dropdownBtn asset-row-actions" right variant="link" no-caret toggle-class="asset-action-toggle" boundary="viewport" @click.native.stop>
+              <b-dropdown class="dropdownBtn asset-row-actions" right variant="link" no-caret toggle-class="asset-action-toggle" boundary="viewport" :popper-opts="{ positionFixed: true }" @click.native.stop>
                 <template #button-content>
                   <span aria-label="Actions" title="Actions" class="asset-ellipsis">&#8942;</span>
                 </template>
@@ -2416,13 +2411,13 @@ export default {
       },
       fields: [
         { key: "selected", label: "", class: "text-center", thStyle: { width: "40px" } },
-        { key: "AccountTitle", label: "Account Title", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "14%" } },
-        { key: "Category", label: "Subcategory", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "13%" } },
-        { key: "Description", label: "Description", sortable: true, sortDirection: "desc", class: "text-left td-description", thStyle: { width: "34%" } },
-        { key: "PropertyNo", label: "Property No.", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "12%" } },
+        { key: "PropertyNo", label: "Property No.", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "23%" } },
+        { key: "Category", label: "Classification", sortable: true, class: "text-left", thStyle: { width: "18%" } },
+        { key: "Description", label: "Description", sortable: true, class: "text-left td-description", thStyle: { width: "27%" } },
+        { key: "AccountTitle", label: "Account", sortable: true, class: "text-left", thStyle: { width: "16%" } },
         { key: "Status", label: "Status", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "9%" } },
-        { key: "IsAssigned", label: "Assigned", class: "text-center", thStyle: { width: "70px" } },
-        { key: "actions", label: "", class: "text-center", thStyle: { width: "50px" } },
+        { key: "IsAssigned", label: "Assigned", class: "text-center", thStyle: { width: "60px" } },
+        { key: "actions", label: "", class: "text-center", thStyle: { width: "42px" } },
       ],
       assetInfo: {
         status: "Serviceable",
@@ -2598,9 +2593,9 @@ export default {
     },
     ictFields() {
       return [
-        { key: "Tag", label: "Asset Tag / Serial", sortable: true, thStyle: { width: "19%" } },
-        { key: "Description", label: "Asset Details", sortable: true, class: "td-description", thStyle: { width: "30%" } },
-        { key: "Category", label: "Classification", sortable: true, thStyle: { width: "17%" } },
+        { key: "Tag", label: "Asset Tag / Serial", sortable: true, thStyle: { width: "17%" } },
+        { key: "Description", label: "Asset Details", sortable: true, class: "td-description", thStyle: { width: "25%" } },
+        { key: "Category", label: "Classification", sortable: true, thStyle: { width: "16%" } },
         { key: "DateAcquired", label: "Dates", sortable: true, thStyle: { width: "14%" } },
         { key: "TotalCost", label: "Value", sortable: true, class: "text-right", thStyle: { width: "12%" } },
         { key: "Status", label: "Status", sortable: true },
@@ -4133,7 +4128,26 @@ export default {
         .qr-container { width: 27mm; height: 27mm; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .qr-container img { max-width: 100%; max-height: 100%; display: block; }
         .sticker-item { page-break-after: always; width: 70mm; height: 30mm; }
-      </style></head><body>${qrCodesHtml}</body></html>`;
+      
+/* Reference-inspired asset register */
+.mainContainer #assetTable { border: 0 !important; border-collapse: separate; border-spacing: 0; background: #fff; }
+.mainContainer #assetTable thead th { background: #f3f5f7 !important; color: #657386 !important; font-size: 10px; font-weight: 600; letter-spacing: .045em; text-transform: uppercase; border: 0 !important; padding: 10px 7px; vertical-align: middle; }
+.mainContainer #assetTable tbody td { background: transparent; border: 0 !important; border-bottom: 1px solid #f0f2f5 !important; padding: 15px 7px; vertical-align: middle; font-size: 12px; }
+.mainContainer #assetTable tbody tr:hover { background: #f7faff; }
+.mainContainer #assetTable .asset-primary, .mainContainer #assetTable td b { color: #172c43; font-size: 13px; font-weight: 600; }
+.mainContainer #assetTable .asset-secondary, .mainContainer #assetTable td small { color: #637286; font-size: 11px; line-height: 1.5; margin-top: 3px; }
+.mainContainer #assetTable .td-description { width: 27%; }
+.mainContainer #assetTable.asset-ict-table .td-description { width: 25%; }
+.asset-identity { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.asset-identity-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 32px; height: 32px; border-radius: 8px; background: #1559a6; color: #fff; }
+.asset-identity-copy { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.asset-status-pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; background: #f0f3f6; color: #52657b; padding: 3px 6px; font-size: 11px; font-weight: 600; max-width: 100%; }
+.asset-status-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.asset-status-good { background: #eaf6ef; color: #167344; }
+.asset-status-bad { background: #fceeee; color: #a53030; }
+.mainContainer #assetTable .asset-action-toggle { background: #f0f3f6; border-radius: 7px; color: #173b68; }
+@media(max-width: 1000px) { .asset-identity-icon { display: none; } .mainContainer #assetTable tbody td { padding: 10px 4px; } }
+</style></head><body>${qrCodesHtml}</body></html>`;
     },
 
     async generateBatchTags() {

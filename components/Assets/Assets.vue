@@ -585,7 +585,12 @@
           </div>
           <div class="modal-title-text">
             <span class="modal-title-main">Add Asset</span>
-            
+          </div>
+        </div>
+      </template>
+      <b-container fluid class="inventory-entry-form">
+        <div class="section-header">
+          <span class="section-title">Classification</span>
         </div>
         <b-row>
           <b-col cols="12">

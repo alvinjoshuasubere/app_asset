@@ -2023,12 +2023,6 @@
             </b-col>
           </b-row>
 
-          <div class="inventory-summary" aria-label="Filtered inventory summary">
-            <div v-for="metric in inventoryMetrics" :key="metric.label" class="inventory-metric" :class="'inventory-tone-' + metric.tone">
-              <span class="inventory-metric-icon"><font-awesome-icon :icon="metric.icon" /></span>
-              <div class="inventory-metric-copy"><span class="inventory-metric-label">{{ metric.label }}</span><strong>{{ metric.value }}</strong></div>
-            </div>
-          </div>
           <div class="asset-filter-panel">
           <b-row>
             <b-col cols="12">
@@ -2040,7 +2034,7 @@
                       type="search"
                       id="filterEmpInput"
                       class="searchbar"
-                      placeholder="Search by asset tag, description or serial..."
+                      placeholder="Search assets..."
                       debounce="500"
                     ></b-form-input>
                   </b-form-group>
@@ -2194,7 +2188,7 @@
           <div class="asset-records-heading">
             <div><h3>{{ activeTab === "ict" ? "ICT Asset Records" : activeTab === "new-pending" ? "Incoming Asset Records" : "Asset Registry" }}</h3>
               </div>
-            <span class="asset-records-total">{{ bottomLabel }}<template v-if="activeTab === 'ict'"> · Value: {{ formatCurrency(filteredItems.reduce((sum, item) => sum + (Number(item.TotalCost) || 0), 0)) }}</template></span>
+            <span class="asset-records-total">{{ totalRows }} {{ totalRows === 1 ? "record" : "records" }}</span>
           </div>
           <!-- table assets -->
           <b-overlay :show="isBusy" rounded="sm" opacity="0.88" variant="white" class="asset-table-overlay" :aria-busy="isBusy ? 'true' : 'false'">
@@ -2257,8 +2251,8 @@
               <div class="asset-info-block">
                 <div class="asset-primary inventory-description">{{ row.item.Description || row.item.Subcategory || row.item.Category || "Unclassified" }}</div>
                 <div class="inventory-classification" v-if="row.item.Category || row.item.Subcategory">{{ row.item.Category }}<span v-if="row.item.Category && row.item.Subcategory"> / </span>{{ row.item.Subcategory }}</div>
-                <div class="asset-secondary inventory-account" v-if="row.item.AccountCode || row.item.AccountTitle">{{ row.item.AccountCode }} {{ row.item.AccountTitle }}</div>
-                <div class="asset-secondary" v-if="activeTab === 'ict' && row.item.Model">Model: {{ row.item.Model }}</div>
+                
+                
                 <b-badge v-if="isMissingAssetSubcategory(row.item)" variant="warning" class="subcategory-warning-badge">Needs Subcategory</b-badge>
               </div>
             </template>
@@ -2279,7 +2273,7 @@
             </template>
             <template v-slot:cell(DateAcquired)="row">
               <div class="asset-primary">{{ formatDate(row.item.DateAcquired) }}</div>
-              <div v-if="activeTab === 'ict'" class="asset-secondary">Deployed: {{ formatDate(row.item.DateDeployed) }}</div>
+              <div v-if="activeTab === 'ict' && row.item.DateDeployed" class="asset-secondary">Deployed: {{ formatDate(row.item.DateDeployed) }}</div>
             </template>
             <template v-slot:cell(DateDeployed)="row">
               {{ formatDate(row.item.DateDeployed) }}
@@ -2289,7 +2283,7 @@
             </template>
             <template v-slot:cell(TotalCost)="row">
               <div class="asset-primary">{{ formatCurrency(row.item.TotalCost) }}</div>
-              <div v-if="activeTab === 'ict'" class="asset-secondary">Qty: {{ row.item.Qty }}<br>Unit: {{ formatCurrency(row.item.UnitCost) }}</div>
+              <div v-if="activeTab === 'ict' && Number(row.item.Qty) > 1" class="asset-secondary">Qty: {{ row.item.Qty }}</div>
             </template>
             <template v-slot:cell(IsAssigned)="row">
               <span class="asset-assignment" :class="{ 'asset-assignment-active': row.item.IsAssigned }">{{ row.item.IsAssigned ? "Assigned" : "Unassigned" }}</span>
@@ -2600,28 +2594,6 @@ export default {
   },
 
   computed: {
-    inventoryMetrics() {
-      const rows = this.filteredItems;
-      const count = status => rows.filter(item => String(item.Status || "").trim().toLowerCase() === status).length;
-      if (this.activeTab === "ict") return [
-        { label: "ICT Assets", value: rows.length, icon: "computer", tone: "blue" },
-        { label: "Serviceable", value: count("serviceable"), icon: "circle-check", tone: "green" },
-        { label: "For Repair", value: count("for repair"), icon: "wrench", tone: "amber" },
-        { label: "Unserviceable", value: count("unserviceable"), icon: "circle-xmark", tone: "red" }
-      ];
-      if (this.activeTab === "new-pending") return [
-        { label: "Incoming Assets", value: rows.length, icon: "truck-ramp-box", tone: "blue" },
-        { label: "New", value: count("new"), icon: "circle-plus", tone: "green" },
-        { label: "Pending", value: count("pending"), icon: "clock", tone: "amber" },
-        { label: "Selected", value: this.selectedItems.length, icon: "clipboard-list", tone: "blue" }
-      ];
-      return [
-        { label: "Matching Assets", value: rows.length, icon: "boxes-stacked", tone: "blue" },
-        { label: "Assigned", value: rows.filter(item => item.IsAssigned).length, icon: "circle-check", tone: "green" },
-        { label: "Unassigned", value: rows.filter(item => !item.IsAssigned).length, icon: "users", tone: "amber" },
-        { label: "Selected", value: this.selectedItems.length, icon: "clipboard-list", tone: "blue" }
-      ];
-    },
     tableFields() {
       if (this.activeTab === "ict") return this.ictFields;
       const incoming = this.activeTab === "new-pending";

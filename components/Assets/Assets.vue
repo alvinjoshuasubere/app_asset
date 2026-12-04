@@ -161,19 +161,17 @@
           </div>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="asset-action-bar">
-          <b-dropdown right no-caret variant="outline-primary" boundary="viewport">
-            <template #button-content><span aria-label="Actions" title="Actions">&#8942;</span></template>
-            <b-dropdown-item-button :disabled="!assetDetails.IsAssigned" @click="showUnassignSection">Unassign</b-dropdown-item-button>
-            <b-dropdown-item-button :disabled="!assetDetails.IsAssigned" @click="showTransferSection">Transfer</b-dropdown-item-button>
-            <b-dropdown-item-button :disabled="assetDetails.IsAssigned" @click="showAssignNewSection">Assign</b-dropdown-item-button>
-            <b-dropdown-item-button v-if="associatedIctAssets.length > 0" @click="openAssociatedIctModal">Associated ICT ({{ associatedIctAssets.length }})</b-dropdown-item-button>
-          </b-dropdown>
+        <div class="asset-action-bar assignment-actions">
+          <b-button v-if="!isAssetAssigned(assetDetails)" size="sm" variant="success" @click="showAssignNewSection"><font-awesome-icon icon="user-plus" class="mr-1" />Assign Asset</b-button>
+          <template v-else>
+            <b-button size="sm" variant="primary" @click="showTransferSection">Transfer</b-button>
+            <b-button size="sm" variant="outline-danger" @click="showUnassignSection">Unassign</b-button>
+          </template>
+          <b-button v-if="associatedIctAssets.length > 0" size="sm" variant="outline-primary" @click="openAssociatedIctModal">Associated ICT ({{ associatedIctAssets.length }})</b-button>
         </div>
 
         <!-- Current Assignment Info -->
-        <div class="assignment-section" v-if="assetDetails.IsAssigned">
+        <div class="assignment-section" v-if="isAssetAssigned(assetDetails)">
           <div class="section-header mb-2">
             <i class="fas fa-clipboard-list"></i>
             <span class="section-title">Current Assignment</span>
@@ -188,7 +186,7 @@
               </tr>
               <tr>
                 <th>Department</th>
-                <td>{{ assetDetails.OfficeName || "—" }}</td>
+                <td>{{ assetDetails.OfficeName || assetDetails.Office || "—" }}</td>
                 <th>Location</th>
                 <td>{{ assetDetails.Location || "—" }}</td>
               </tr>
@@ -203,7 +201,7 @@
             </tbody>
           </table>
         </div>
-        <div v-else class="text-muted small py-2 mb-2">No current assignment.</div>
+        <div v-else class="assignment-section py-3 mb-2"><div class="section-header"><span class="section-title">Current Assignment</span><b-badge variant="secondary" class="ml-2">Unassigned</b-badge></div><p class="text-muted small mb-0">No current assignment. Select Assign Asset to assign an employee.</p></div>
 
         <!-- ── UNASSIGN PANEL ── -->
         <b-collapse id="panel-unassign" v-model="showUnassignPanel">
@@ -3921,6 +3919,8 @@ export default {
 
     // ── Confirm actions ───────────────────────────────────────────────────
     async confirmAssignAsset() {
+      if (!this.assetDetails.ItemHdrId || this.isAssetAssigned(this.assetDetails)) return;
+      if (!this.actionDetails.accountableEmployee.trim()) { this.showAlert("Please enter an accountable employee.", "warning"); return; }
       try {
         const assignmentData = {
           ItemHdrId: this.assetDetails.ItemHdrId || null,
@@ -4788,4 +4788,9 @@ export default {
 <style>
 .aims-assets-workspace .asset-filter-panel .asset-create-buttons .asset-add-button { background:#203e82 !important; border:1px solid #203e82 !important; color:#fff !important; width:100%; min-height:38px; border-radius:8px; font-size:12px; white-space:normal; }
 .aims-assets-workspace .asset-filter-panel .asset-create-buttons .asset-add-button:hover { background:#173064 !important; }
+</style>
+
+<style>
+.aims-entry-modal .assignment-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-start; margin:12px 0; }
+.aims-entry-modal .assignment-section { border:1px solid #dce4ef; border-radius:8px; padding:12px; background:#fff; }
 </style>

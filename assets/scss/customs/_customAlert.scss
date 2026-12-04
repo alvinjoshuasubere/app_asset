@@ -50,3 +50,25 @@
   .alert.alert-dismissible, .alert:has(.alert-font), .b-toaster { right:14px !important; bottom:14px !important; max-width:calc(100vw - 28px); min-width:0; }
 }
 @media(prefers-reduced-motion:reduce) { .alert.alert-dismissible, .alert:has(.alert-font) { animation:none; } }
+
+/* Keep notifications inside the visible viewport at browser zoom levels. */
+body .alert.alert-dismissible, body .alert:has(.alert-font),
+body .login-toast, body .b-toaster {
+  position: fixed !important;
+  inset: auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto !important;
+  margin: 0 !important;
+  z-index: 2147483000 !important;
+  box-sizing: border-box !important;
+  width: min(420px, calc(100vw - 24px)) !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+body .b-toaster .b-toaster-slot { width:100%; min-width:0; }
+body .b-toaster .b-toast, body .b-toaster .toast { width:100%; min-width:0; max-width:100%; }
+body .login-toast .toast-msg { min-width:0; overflow-wrap:anywhere; }
+body .alert.alert-dismissible .close, body .login-toast .toast-close { flex-shrink:0; }

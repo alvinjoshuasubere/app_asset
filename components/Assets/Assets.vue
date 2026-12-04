@@ -2113,8 +2113,11 @@
                 </b-col>
                 <b-col
                   cols="2"
-                  class="d-flex justify-content-end align-items-end mt-3"
+                  class="d-flex flex-column justify-content-end align-items-stretch mt-3 asset-create-buttons"
                 >
+                  <b-button v-if="activeTab === 'ict'" variant="dark" size="sm" class="asset-batch-button mb-2" @click="$bvModal.show('bv-modal-batch-tags')">
+                    <font-awesome-icon icon="qrcode" class="mr-1" /> Generate QR Batch
+                  </b-button>
                   <b-button
                     class="defaultBtn"
                     size="sm"
@@ -2140,7 +2143,7 @@
 
           </div>
 
-          <b-row class="mt-2 asset-bulk-toolbar">
+          <b-row class="mt-2 asset-bulk-toolbar" v-if="activeTab !== 'ict'">
             <b-col
               cols="12"
               class="d-flex justify-content-between align-items-center"
@@ -2184,14 +2187,7 @@
                   </b-button>
                 </template>
               </div>
-              <b-button
-                v-if="activeTab === 'ict'"
-                @click="$bvModal.show('bv-modal-batch-tags')"
-                variant="primary"
-                size="sm"
-              >
-                Generate QR batch
-              </b-button>
+              
             </b-col>
           </b-row>
 
@@ -4779,4 +4775,10 @@ export default {
 <style>
 .aims-assets-workspace #assetTable .asset-row-actions .asset-action-toggle { width:34px; min-width:34px; height:34px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; }
 .aims-assets-workspace #assetTable .asset-description-info { color:#203e82; min-width:20px; text-decoration:none; }
+</style>
+
+<style>
+.aims-assets-workspace .asset-create-buttons .asset-batch-button { background:#000 !important; border:1px solid #000 !important; color:#fff !important; width:100%; min-height:38px; border-radius:8px; font-size:12px; white-space:normal; }
+.aims-assets-workspace .asset-create-buttons .asset-batch-button:hover { background:#222 !important; }
+@media(max-width:767px){ .aims-assets-workspace .asset-create-buttons { flex:0 0 100%; max-width:100%; } }
 </style>

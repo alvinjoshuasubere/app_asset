@@ -79,3 +79,35 @@
   .aims-assets-workspace #assetTable caption .col-6 { flex:0 0 100% !important; max-width:100% !important; padding:4px 0; }
   .aims-assets-workspace #assetTable caption .pagination { justify-content:flex-start !important; }
 }
+
+/* Compact workspace and readable records across all three tabs. */
+.cardProfile.mainContent.aims-assets-workspace { margin: 4px 8px !important; }
+.aims-assets-workspace > .card-body { padding: 10px !important; }
+.aims-assets-workspace .asset-tabs { margin-bottom: 8px; padding: 4px; gap: 5px; }
+.aims-assets-workspace .asset-tabs .tab-button.active { background: #1559a6 !important; color: #fff !important; border-color: #1559a6; }
+.aims-assets-workspace .asset-filter-panel { margin-bottom: 8px; padding: 8px 10px 2px; }
+.aims-assets-workspace .asset-filter-panel .form-group > label { font-size: 12px; color: #263f59; }
+.aims-assets-workspace .asset-bulk-toolbar { margin: 4px 0 8px !important; padding: 5px 8px; min-height: 40px; }
+.aims-assets-workspace .asset-records-heading { margin: 8px 0; }
+.aims-assets-workspace #assetTable thead th { background: #173b68 !important; color: #fff !important; font-size: 12px !important; padding: 11px 10px !important; }
+.aims-assets-workspace #assetTable tbody td { font-size: 14px !important; color: #24364b !important; line-height: 1.5; padding: 10px !important; border-bottom: 1px solid #dfe8f2 !important; }
+.aims-assets-workspace #assetTable tbody tr:nth-child(even):not(.row-needs-subcategory):not(.b-table-row-selected) { background: #f5f8fc; }
+.aims-assets-workspace #assetTable .asset-primary, .aims-assets-workspace #assetTable td b { font-size: 14px !important; color: #173b68 !important; font-weight: 700; }
+.aims-assets-workspace #assetTable .asset-secondary, .aims-assets-workspace #assetTable td small { font-size: 13px !important; color: #40536a !important; line-height: 1.45; }
+.aims-assets-workspace #assetTable .asset-info-block .asset-secondary + .asset-secondary { border-top: 0; padding-top: 0; margin-top: 3px; }
+.aims-assets-workspace #assetTable .asset-normal-status, .aims-assets-workspace #assetTable .asset-assignment { font-size: 12px !important; white-space: normal; }
+.aims-assets-workspace #assetTable .asset-row-actions .asset-action-toggle { width: auto !important; min-width: 82px !important; height: 34px; padding: 5px 8px !important; background: #1559a6 !important; color: #fff !important; border: 1px solid #1559a6 !important; text-decoration: none; }
+.aims-assets-workspace #assetTable .asset-ellipsis { display: inline-flex !important; align-items: center; gap: 5px; }
+.aims-assets-workspace #assetTable .asset-action-label { font-size: 12px; font-weight: 600; }
+.aims-assets-workspace #assetTable .asset-row-actions .asset-action-toggle:hover, .aims-assets-workspace .asset-filter-panel .defaultBtn:hover { background: #0b438c !important; }
+.aims-assets-workspace .asset-filter-panel .defaultBtn { font-size: 13px; font-weight: 700; background: #1559a6 !important; color: #fff !important; }
+.aims-assets-workspace .btn:focus-visible, .aims-assets-workspace .tab-button:focus-visible { outline: 2px solid #1559a6; outline-offset: 2px; }
+@media (max-width: 1199px) {
+  .mainContainer .aims-assets-workspace #assetTable { min-width: 880px !important; }
+  .mainContainer .aims-assets-workspace #assetTable.asset-ict-table { min-width: 1050px !important; }
+}
+@media (max-width: 767px) {
+  .cardProfile.mainContent.aims-assets-workspace { margin: 2px !important; }
+  .aims-assets-workspace > .card-body { padding: 6px !important; }
+  .aims-assets-workspace .asset-bulk-toolbar > .col-12 { flex-wrap: wrap; gap: 8px; }
+}

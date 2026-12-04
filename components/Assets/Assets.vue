@@ -2308,7 +2308,7 @@
                 <template #button-content>
                   <span aria-label="Actions" title="Actions" class="asset-ellipsis"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
                 </template>
-                <b-dropdown-header class="dropdown-header"
+                <b-dropdown-header class="dropdown-header asset-actions-title"
                   >Actions</b-dropdown-header
                 >
                 <b-dropdown-item-button v-if="activeTab === 'ict'" @click="openIctEditModal(row)">Edit ICT Asset</b-dropdown-item-button>
@@ -4785,4 +4785,8 @@ export default {
 
 <style>
 .asset-description-tooltip .tooltip-inner { width:max-content; max-width:440px; max-width:min(440px, calc(100vw - 32px)); padding:12px 16px; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; line-height:1.55; }
+</style>
+
+<style>
+body .asset-row-actions .asset-actions-title, body .asset-row-actions .asset-actions-title .dropdown-header { font-size:10px !important; font-weight:600; line-height:1.3; padding-top:5px; padding-bottom:5px; }
 </style>

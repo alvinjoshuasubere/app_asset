@@ -111,3 +111,36 @@
   .aims-assets-workspace > .card-body { padding: 6px !important; }
   .aims-assets-workspace .asset-bulk-toolbar > .col-12 { flex-wrap: wrap; gap: 8px; }
 }
+
+/* Inventory workspace: compact operational layout, item-first hierarchy. */
+.cardProfile.mainContent.aims-assets-workspace { background:#f5f8fc; border:1px solid #dce5ef; border-radius:8px; box-shadow:none; }
+.aims-assets-workspace .asset-tabs { background:#fff; border:1px solid #dce5ef; border-radius:7px; padding:4px; margin-bottom:8px; }
+.aims-assets-workspace .asset-tabs .tab-button { min-height:38px; padding:7px 15px; border-radius:5px; }
+.aims-assets-workspace .inventory-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:0 0 8px; }
+.aims-assets-workspace .inventory-metric { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #dce5ef; border-radius:6px; padding:10px 12px; }
+.aims-assets-workspace .inventory-metric-label { font-size:12px; font-weight:600; color:#52647b; }
+.aims-assets-workspace .inventory-metric strong { font-size:19px; line-height:1.25; font-weight:700; color:#173b68; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.aims-assets-workspace .inventory-metric .inventory-green { color:#167447; }
+.aims-assets-workspace .asset-filter-panel { border-radius:7px; background:#fff; }
+.aims-assets-workspace .asset-filter-panel .form-control, .aims-assets-workspace .asset-filter-panel .asset-search-select.v-select .vs__dropdown-toggle { border-radius:5px; }
+.aims-assets-workspace .asset-bulk-toolbar { border-radius:6px; background:#fff; }
+.aims-assets-workspace .asset-records-heading { padding:8px 10px; margin:0; background:#fff; border:1px solid #dce5ef; border-bottom:0; border-radius:7px 7px 0 0; }
+.aims-assets-workspace .asset-records-heading h3 { font-size:14px; }
+.aims-assets-workspace .asset-table-overlay, .aims-assets-workspace .asset-table-overlay .table-responsive { border-radius:0 0 7px 7px; }
+.aims-assets-workspace #assetTable thead th { border-radius:0 !important; background:#e8eff8 !important; color:#173b68 !important; text-transform:none; letter-spacing:0; font-size:13px !important; border-bottom:1px solid #c9d8e9 !important; }
+.aims-assets-workspace #assetTable tbody td { vertical-align:top; padding:11px 10px !important; }
+.aims-assets-workspace #assetTable tbody td:last-child { vertical-align:middle; }
+.aims-assets-workspace #assetTable .inventory-description { color:#182c43 !important; font-size:14px !important; line-height:1.5; }
+.aims-assets-workspace #assetTable .inventory-classification { display:inline-block; margin:4px 0 2px; padding:2px 6px; background:#e8eff8; color:#294d76; border-radius:4px; font-size:12px; font-weight:600; line-height:1.4; }
+.aims-assets-workspace #assetTable .inventory-account { font-size:12px !important; }
+.aims-assets-workspace #assetTable .asset-identity .asset-primary { font-variant-numeric:tabular-nums; }
+.aims-assets-workspace #assetTable .asset-normal-status, .aims-assets-workspace #assetTable .asset-assignment { border-radius:4px; }
+.aims-assets-workspace #assetTable .asset-row-actions .asset-action-toggle { border-radius:5px; }
+.aims-assets-workspace #assetTable .dropdown-menu { padding:4px; border:1px solid #dce5ef; border-radius:6px; box-shadow:0 6px 18px rgba(23,59,104,.13); }
+.aims-assets-workspace #assetTable .dropdown-item { padding:8px 12px; font-size:13px; color:#24364b; border-radius:4px; }
+.aims-assets-workspace #assetTable .dropdown-item:hover { background:#e8eff8; color:#1559a6; }
+@media(max-width:767px) {
+  .aims-assets-workspace .inventory-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+  .aims-assets-workspace .inventory-metric { flex-direction:column; align-items:flex-start; gap:3px; padding:7px 9px; }
+  .aims-assets-workspace .inventory-metric strong { font-size:16px; }
+}

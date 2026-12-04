@@ -2212,7 +2212,7 @@
             style="font-size: 14px"
             head-variant="light"
             show-empty
-            responsive
+            stacked="sm"
             small
             no-border-collapse
             hover

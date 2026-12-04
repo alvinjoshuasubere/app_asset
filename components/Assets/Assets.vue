@@ -1985,22 +1985,14 @@
     <!-- ============================================================ -->
     <b-row>
       <b-col>
-        <nav class="breadcrumb-container ml-4">
+        <nav class="breadcrumb-container ml-2">
           <a href="#" class="breadcrumb-link">Home</a>
           <span class="breadcrumb-separator">▶</span>
           <span class="breadcrumb-current">Assets</span>
         </nav>
         <b-card class="cardProfile mainContent aims-assets-workspace">
-          <header class="asset-workspace-heading">
-            <div>
-              <p class="asset-workspace-kicker">Asset Management</p>
-              <h1 class="asset-workspace-title">Assets</h1>
-              <p class="asset-workspace-description">Manage property records, incoming assets and ICT equipment.</p>
-            </div>
-            <div class="asset-workspace-count" aria-live="polite"><strong>{{ totalRows }}</strong> {{ totalRows === 1 ? "record" : "records" }}</div>
-          </header>
           <!-- Tab Navigation -->
-          <b-row class="mb-3">
+          <b-row class="mb-1">
             <b-col cols="12">
               <div class="asset-tabs" role="tablist" aria-label="Asset categories">
                 <button
@@ -2185,7 +2177,7 @@
               </div>
               <b-button
                 @click="$bvModal.show('bv-modal-batch-tags')"
-                variant="secondary"
+                variant="primary"
                 size="sm"
               >
                 Generate QR batch
@@ -2195,7 +2187,7 @@
 
           <div class="asset-records-heading">
             <div><h3>{{ activeTab === "ict" ? "ICT Asset Records" : activeTab === "new-pending" ? "Incoming Asset Records" : "Asset Registry" }}</h3>
-              <p>Browse, sort and manage the records in this category.</p></div>
+              </div>
             <span class="asset-records-total">{{ totalRows }} {{ totalRows === 1 ? "result" : "results" }}</span>
           </div>
           <!-- table assets -->
@@ -2207,7 +2199,7 @@
             id="assetTable"
             ref="assetTable"
             class="tableAsset asset-main-table" :class="{ 'asset-ict-table': activeTab === 'ict', 'asset-incoming-table': activeTab === 'new-pending' }"
-            style="font-size: 12px"
+            style="font-size: 14px"
             head-variant="light"
             show-empty
             responsive
@@ -2301,7 +2293,7 @@
               
               <b-dropdown class="dropdownBtn asset-row-actions" right variant="link" no-caret toggle-class="asset-action-toggle" boundary="viewport" :popper-opts="{ positionFixed: true }" @click.native.stop>
                 <template #button-content>
-                  <span aria-label="Actions" title="Actions" class="asset-ellipsis"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+                  <span aria-label="Actions" title="Actions" class="asset-ellipsis"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="asset-action-label">Actions</span></span>
                 </template>
                 <b-dropdown-header class="dropdown-header"
                   >Actions</b-dropdown-header
@@ -2440,7 +2432,7 @@ export default {
         { key: "AccountTitle", label: "Account", sortable: true, class: "text-left", thStyle: { width: "16%" } },
         { key: "Status", label: "Status", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "9%" } },
         { key: "IsAssigned", label: "Assigned", class: "text-center", thStyle: { width: "78px" } },
-        { key: "actions", label: "", class: "text-center", thStyle: { width: "42px" } },
+        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "108px" } },
       ],
       assetInfo: {
         status: "Serviceable",
@@ -2612,7 +2604,7 @@ export default {
         { key: "Category", label: "Asset Information", sortable: true },
         { key: "Status", label: "Status", sortable: true, thStyle: { width: "16%" } },
         ...(!incoming ? [{ key: "IsAssigned", label: "Assignment", thStyle: { width: "14%" } }] : []),
-        { key: "actions", label: "", class: "text-center", thStyle: { width: "42px" } }
+        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "108px" } }
       ];
     },
     ictFields() {
@@ -2622,7 +2614,7 @@ export default {
         { key: "DateAcquired", label: "Dates", sortable: true, thStyle: { width: "15%" } },
         { key: "TotalCost", label: "Value", sortable: true, thStyle: { width: "15%" } },
         { key: "Status", label: "Status", sortable: true, thStyle: { width: "14%" } },
-        { key: "actions", label: "", class: "text-center", thStyle: { width: "42px" } }
+        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "108px" } }
       ];
     },
     associatedIctFields() {

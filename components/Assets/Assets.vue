@@ -9,6 +9,9 @@
       header-class="assetColor"
       id="bv-modal-employee-selection"
       size="lg"
+    
+      modal-class="aims-entry-modal"
+      scrollable
     >
       <template #modal-title>
         <div class="modal-title-header">
@@ -80,7 +83,7 @@
         </b-row>
       </b-container>
       <template v-slot:modal-footer>
-        <div>
+        <div class="entry-footer-actions">
           <b-button size="sm" class="greyBtn" @click="closeEmployeeModal">
             Cancel
           </b-button>
@@ -97,6 +100,9 @@
       id="bv-modal-asset-details"
       size="xl"
       @close="closeModalView"
+    
+      modal-class="aims-entry-modal"
+      scrollable
     >
       <template #modal-title>
         <div class="modal-title-header">
@@ -111,14 +117,14 @@
           </div>
         </div>
       </template>
-      <b-container fluid>
+      <b-container fluid class="inventory-entry-form">
         <!-- Asset Details Section -->
         <div class="asset-details-section">
           <div class="asset-details-header">
             <div>
               <p class="property-no mb-1">{{ assetDetails.PropertyNo || "—" }}</p>
               <p class="asset-description-secondary mb-1">{{ assetDetails.Description || "—" }}</p>
-              <span class="text-muted small">{{ assetDetails.Office || "No office assigned" }}</span>
+              <span class="text-muted small">{{ assetDetails.OfficeName || assetDetails.Office || "No office assigned" }}</span>
             </div>
             <b-badge variant="primary" class="date-badge">
               <template v-if="assetDetails.date_validity">
@@ -127,7 +133,7 @@
               <template v-else>No warranty date</template>
             </b-badge>
           </div>
-          <div class="asset-detail-grid">
+          <div class="asset-detail-grid aims-detail-grid">
             <div class="detail-cell">
               <span class="detail-label">General Account</span>
               <span class="detail-value">{{ assetDetails.AccountTitle || "—" }}</span>
@@ -503,7 +509,7 @@
         </b-collapse>
       </b-container>
       <template v-slot:modal-footer>
-        <div>
+        <div class="entry-footer-actions">
           <b-button size="sm" class="greyBtn mr-2" @click="closeModalView">
             Close
           </b-button>
@@ -521,6 +527,9 @@
       title="Associated ICT Assets"
       size="xl"
       hide-footer
+    
+      modal-class="aims-entry-modal"
+      scrollable
     >
       <template #modal-title>
         <div class="modal-title-header">
@@ -1290,6 +1299,9 @@
       id="bv-modal-batch-tags"
       size="md"
       title="Batch Tag Generation"
+    
+      modal-class="aims-entry-modal"
+      scrollable
     >
       <template #modal-title>
         <div class="modal-title-header">
@@ -1330,7 +1342,7 @@
         </b-row>
       </b-container>
       <template v-slot:modal-footer>
-        <div>
+        <div class="entry-footer-actions">
           <b-button
             size="sm"
             class="greyBtn mr-2"
@@ -1359,6 +1371,9 @@
       id="bv-modal-other-details"
       title="Other Details"
       size="md"
+    
+      modal-class="aims-entry-modal"
+      scrollable
     >
       <template #modal-title>
         <div class="modal-title-header">
@@ -1438,7 +1453,7 @@
       </b-container>
 
       <template v-slot:modal-footer>
-        <div>
+        <div class="entry-footer-actions">
           <b-button
             size="sm"
             class="greyBtn mr-2"
@@ -1469,6 +1484,9 @@
       title="Confirm Transfer"
       size="md"
       centered
+    
+      modal-class="aims-entry-modal"
+      scrollable
     >
       <template #modal-title>
         <div class="modal-title-header">
@@ -1509,7 +1527,7 @@
       </div>
 
       <template v-slot:modal-footer>
-        <div>
+        <div class="entry-footer-actions">
           <b-button
             size="sm"
             class="greyBtn mr-2"
@@ -1767,6 +1785,9 @@
       id="bv-modal-associate-ict"
       title="Associate ICT Asset"
       size="xl"
+    
+      modal-class="aims-entry-modal"
+      scrollable
     >
       <template #modal-title>
         <div class="modal-title-header">
@@ -1782,7 +1803,7 @@
         </div>
       </template>
 
-      <b-container fluid class="ict-association-layout">
+      <b-container fluid class="ict-association-layout inventory-entry-form">
         <b-row class="ict-association-row">
           <!-- Left column: details of the All Asset being associated -->
           <b-col cols="12" lg="4" class="ict-association-left">
@@ -1791,7 +1812,7 @@
                 <font-awesome-icon icon="circle-info" class="mr-2" />
                 Asset Details
               </div>
-              <dl class="ict-details-list">
+              <dl class="ict-details-list aims-detail-grid">
                 <div class="ict-details-item">
                   <dt>Property No.</dt>
                   <dd>{{ ictAssociationTarget.PropertyNo || "—" }}</dd>
@@ -1836,7 +1857,7 @@
                 </div>
                 <div class="ict-details-item">
                   <dt>Office</dt>
-                  <dd>{{ ictAssociationTarget.Office || "—" }}</dd>
+                  <dd>{{ ictAssociationTarget.OfficeName || ictAssociationTarget.Office || "—" }}</dd>
                 </div>
                 <div class="ict-details-item">
                   <dt>Tag / Serial</dt>
@@ -1947,7 +1968,7 @@
       </b-container>
 
       <template v-slot:modal-footer>
-        <div>
+        <div class="entry-footer-actions">
           <b-button
             size="sm"
             class="greyBtn mr-2"

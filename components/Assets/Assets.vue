@@ -2038,12 +2038,17 @@
                 <b-col cols="2">
                   <b-form-group label-size="sm" label="Status" class="mb-2">
                     <v-select
+                      class="asset-search-select"
+                      :searchable="true"
+                      :filter-by="filterAssetOption"
+                      :reset-on-options-change="false"
+                      input-id="asset-statusFilter"
                       v-model="statusFilter"
                       :options="statusOptions"
-                      placeholder="- Select Status -"
+                      placeholder="Search Status..."
                       :reduce="(option) => option.value"
                       label="text"
-                      size="sm"
+                      
                       clearable
                       :close-on-select="true"
                       :append-to-body="true"
@@ -2054,12 +2059,17 @@
                 <b-col cols="2">
                   <b-form-group label-size="sm" label="Account" class="mb-2">
                     <v-select
+                      class="asset-search-select"
+                      :searchable="true"
+                      :filter-by="filterAssetOption"
+                      :reset-on-options-change="false"
+                      input-id="asset-accountFilter"
                       v-model="accountFilter"
                       :options="assetAccountOptions"
-                      placeholder="- Select Account -"
+                      placeholder="Search Account..."
                       :reduce="(option) => option.value"
                       label="text"
-                      size="sm"
+                      
                       clearable
                       :close-on-select="true"
                       :append-to-body="true"
@@ -2070,12 +2080,17 @@
                 <b-col cols="2">
                   <b-form-group label-size="sm" label="Department" class="mb-2">
                     <v-select
+                      class="asset-search-select"
+                      :searchable="true"
+                      :filter-by="filterAssetOption"
+                      :reset-on-options-change="false"
+                      input-id="asset-departmentFilter"
                       v-model="departmentFilter"
                       :options="departmentOptions"
-                      placeholder="- Select Office -"
+                      placeholder="Search Department..."
                       :reduce="(option) => option.value"
                       label="text"
-                      size="sm"
+                      
                       clearable
                       :close-on-select="true"
                       :append-to-body="true"
@@ -2866,6 +2881,11 @@ export default {
   },
 
   methods: {
+    filterAssetOption(option, label, search) {
+      const query = String(search || "").trim().toLowerCase();
+      const haystack = [label, option && option.text, option && option.value, option && option.AccountCode, option && option.AccountTitle, option && option.OfficeName].filter(v => v != null).join(" ").toLowerCase();
+      return query.split(/\s+/).every(term => haystack.includes(term));
+    },
     assetStatusVariant(status) {
       const value = String(status || "").trim().toLowerCase();
       if (value === "serviceable") return "success";
@@ -4690,4 +4710,14 @@ export default {
 .mainContainer #assetTable .asset-info-block .asset-secondary { margin-top:3px; line-height:1.5; }
 .mainContainer #assetTable .asset-info-block .asset-secondary + .asset-secondary { padding-top:4px; margin-top:4px; border-top:1px solid #edf0f4; }
 .mainContainer #assetTable .asset-identity-copy .asset-secondary { margin-top:5px; }
+</style>
+
+<style>
+.asset-search-select.v-select .vs__dropdown-toggle { min-height:36px; align-items:center; background:#fff; }
+.asset-search-select.v-select .vs__selected-options { display:flex !important; flex:1 1 0; min-width:0; flex-wrap:nowrap; align-items:center; }
+.asset-search-select.v-select .vs__search { flex:1 1 0 !important; width:0 !important; min-width:0; margin:0 !important; padding:4px 7px !important; opacity:1 !important; font-size:12px; }
+.asset-search-select.v-select .vs__selected { position:static !important; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; margin:0 4px; }
+.asset-search-select.vs--open .vs__selected { display:none !important; }
+.asset-search-select.vs--open .vs__search { width:100% !important; }
+.asset-search-select .vs__actions { flex-shrink:0; }
 </style>

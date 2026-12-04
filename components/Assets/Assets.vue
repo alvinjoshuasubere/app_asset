@@ -1284,7 +1284,7 @@
           <b-button size="sm" class="greyBtn mr-2" @click="cancelAssetDetails"
             >Cancel</b-button
           >
-          <b-button size="sm" class="primaryBtn" @click="saveAssetChanges">
+          <b-button size="sm" class="primaryBtn" :class="{ 'modal-update-btn': isEditMode }" @click="saveAssetChanges">
             {{ isEditMode ? "Update Asset" : "Save Asset" }}
           </b-button>
         </div>
@@ -1461,7 +1461,7 @@
           >
             Cancel
           </b-button>
-          <b-button size="sm" class="primaryBtn" @click="saveOtherDetails">
+          <b-button size="sm" class="primaryBtn" :class="{ 'modal-update-btn': existingDetails && existingDetails.data && existingDetails.data.length > 0 }" @click="saveOtherDetails">
             {{
               existingDetails &&
               existingDetails.data &&
@@ -1761,6 +1761,7 @@
           <b-button
             size="sm"
             class="primaryBtn"
+            :class="{ 'modal-update-btn': isIctEditMode }"
             :disabled="isIctSaving"
             @click="saveIctAsset"
           >

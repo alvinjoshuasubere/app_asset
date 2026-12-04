@@ -345,3 +345,25 @@ body .aims-entry-modal .ict-association-layout .table .b-table-row-selected td {
 body .aims-entry-modal .ict-linked-summary { background:#edf2fa !important; color:#203e82 !important; border-radius:8px; padding:10px; margin-top:12px; }
 @media(max-width:767px) { body .aims-entry-modal .asset-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } body .aims-entry-modal .ict-association-left { margin-bottom:14px; } body .modal .modal-body { padding:10px; } }
 @media(max-width:420px) { body .aims-entry-modal .asset-detail-grid { grid-template-columns:1fr; } }
+
+/* Shared modal input groups and action colors. */
+body .modal .input-group { align-items:stretch; }
+body .modal .input-group > .form-control,
+body .modal .input-group > .custom-select { height:38px !important; min-height:38px !important; margin:0; }
+body .modal .input-group-prepend, body .modal .input-group-append { align-items:stretch; }
+body .modal .input-group-prepend > .input-group-text,
+body .modal .input-group-append > .input-group-text,
+body .modal .input-group-prepend > .btn,
+body .modal .input-group-append > .btn { height:38px !important; min-height:38px !important; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0 12px !important; font-size:13px; line-height:1.2; margin:0; }
+body .modal .input-group-text { background:#eef2f8; color:#203e82; border:1px solid #d8e0ec; }
+body .modal .input-group-prepend > :first-child { border-radius:7px 0 0 7px !important; }
+body .modal .input-group-append > :last-child { border-radius:0 7px 7px 0 !important; }
+body .modal .input-group > .form-control:not(:first-child) { border-top-left-radius:0 !important; border-bottom-left-radius:0 !important; }
+body .modal .input-group > .form-control:not(:last-child) { border-top-right-radius:0 !important; border-bottom-right-radius:0 !important; }
+body .modal .modal-footer .modal-update-btn,
+body .modal .modal-footer .editBtn,
+body .modal .modal-footer .btn-success { background:#15803d !important; border-color:#15803d !important; color:#fff !important; }
+body .modal .modal-footer .modal-update-btn:hover,
+body .modal .modal-footer .editBtn:hover,
+body .modal .modal-footer .btn-success:hover { background:#166534 !important; border-color:#166534 !important; }
+body .modal .modal-footer .btn-danger { background:#dc2626 !important; border-color:#dc2626 !important; color:#fff !important; }

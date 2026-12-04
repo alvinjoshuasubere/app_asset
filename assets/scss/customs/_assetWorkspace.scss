@@ -144,3 +144,41 @@
   .aims-assets-workspace .inventory-metric { flex-direction:column; align-items:flex-start; gap:3px; padding:7px 9px; }
   .aims-assets-workspace .inventory-metric strong { font-size:16px; }
 }
+
+/* Reference-inspired Assets interface, without building images or banners. */
+.cardProfile.mainContent.aims-assets-workspace { background:#f4f8fd; border:0; box-shadow:none; margin:4px 8px !important; }
+.aims-assets-workspace > .card-body { padding:8px !important; }
+.aims-assets-workspace .asset-tabs { background:transparent; border:0; border-bottom:1px solid #cbd9ec; border-radius:0; padding:0; gap:0; margin:0 0 10px; }
+.aims-assets-workspace .asset-tabs .tab-button { background:#f0f5fc; color:#173b68; border:1px solid #cbd9ec; border-radius:9px 9px 0 0; min-height:46px; min-width:150px; padding:10px 20px; font-size:14px; }
+.aims-assets-workspace .asset-tabs .tab-button.active { background:linear-gradient(110deg,#0871ce,#06428e) !important; color:#fff !important; }
+.aims-assets-workspace .inventory-summary { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:10px; }
+.aims-assets-workspace .inventory-metric { --metric-accent:#1559a6; --metric-soft:#e4efff; position:relative; overflow:hidden; justify-content:flex-start; gap:12px; min-height:86px; padding:12px 14px; border-radius:10px; border:1px solid #d3e1f0; background:linear-gradient(120deg,#fff 55%,var(--metric-soft)); }
+.aims-assets-workspace .inventory-tone-green { --metric-accent:#147541; --metric-soft:#e3f6e9; }
+.aims-assets-workspace .inventory-tone-amber { --metric-accent:#b96a08; --metric-soft:#fff2dc; }
+.aims-assets-workspace .inventory-tone-red { --metric-accent:#b92335; --metric-soft:#fde8ec; }
+.aims-assets-workspace .inventory-metric-icon { flex:0 0 48px; height:48px; display:flex; align-items:center; justify-content:center; background:var(--metric-soft); color:var(--metric-accent); border-radius:10px; font-size:24px; }
+.aims-assets-workspace .inventory-metric-copy { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.aims-assets-workspace .inventory-metric-label { font-size:13px; color:#233b57; }
+.aims-assets-workspace .inventory-metric strong { color:var(--metric-accent); font-size:26px; }
+.aims-assets-workspace .asset-filter-panel { border-radius:10px; padding:10px 12px 3px; margin-bottom:10px; }
+.aims-assets-workspace .asset-filter-panel .defaultBtn { background:linear-gradient(110deg,#0866bd,#06428e) !important; border:0; min-height:40px; }
+.aims-assets-workspace .asset-records-heading { padding:12px; border-radius:10px 10px 0 0; }
+.aims-assets-workspace .asset-records-heading h3 { font-size:16px; }
+.aims-assets-workspace .asset-records-heading .asset-records-total { background:transparent; font-weight:500; }
+.aims-assets-workspace #assetTable thead th { background:#103c72 !important; color:#fff !important; font-size:13px !important; padding:12px 10px !important; }
+.aims-assets-workspace #assetTable tbody td { vertical-align:middle; border-right:1px solid #e5edf6 !important; padding:10px !important; }
+.aims-assets-workspace #assetTable tbody td:last-child { border-right:0 !important; }
+.aims-assets-workspace #assetTable tbody tr:nth-child(even):not(.row-needs-subcategory):not(.b-table-row-selected) { background:#edf4fc; }
+.aims-assets-workspace #assetTable .asset-normal-status.badge-success { background:#d9f3df; color:#17653a; }
+.aims-assets-workspace #assetTable .asset-normal-status.badge-danger { background:#fde5e8; color:#a91d32; }
+.aims-assets-workspace #assetTable .asset-normal-status.badge-warning { background:#fff0d1; color:#85500b; }
+.aims-assets-workspace #assetTable .asset-normal-status { border-radius:6px; padding:6px 9px; }
+.aims-assets-workspace #assetTable .asset-row-actions .asset-action-toggle { background:linear-gradient(110deg,#0866bd,#06428e) !important; border:0 !important; border-radius:6px; }
+@media(max-width:1100px) { .aims-assets-workspace .inventory-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:767px) {
+  .aims-assets-workspace .asset-tabs .tab-button { min-width:0; padding:8px 12px; font-size:12px; }
+  .aims-assets-workspace .inventory-metric { flex-direction:row; align-items:center; padding:8px; gap:7px; min-height:65px; }
+  .aims-assets-workspace .inventory-metric-icon { flex-basis:32px; height:32px; font-size:17px; }
+  .aims-assets-workspace .inventory-metric-label { font-size:11px; }
+  .aims-assets-workspace .inventory-metric strong { font-size:19px; }
+}

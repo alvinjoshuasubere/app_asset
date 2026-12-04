@@ -2235,7 +2235,9 @@
             </template>
             
             <template v-slot:cell(Description)="row">
-              <div class="asset-secondary">{{ row.item.Description || "—" }}</div>
+              <div class="asset-primary inventory-description">{{ row.item.Description || row.item.Subcategory || row.item.Category || "—" }}</div>
+              <div v-if="activeTab === 'all' && (row.item.Subcategory || row.item.Category)" class="asset-secondary">{{ row.item.Subcategory || row.item.Category }}</div>
+              <b-badge v-if="activeTab === 'all' && isMissingAssetSubcategory(row.item)" variant="warning">Needs Subcategory</b-badge>
               <div v-if="activeTab === 'ict' && row.item.Model" class="asset-secondary">Model: {{ row.item.Model }}</div>
             </template>
             <template v-slot:cell(Tag)="row">
@@ -2288,8 +2290,11 @@
               <div class="asset-primary">{{ formatCurrency(row.item.TotalCost) }}</div>
               <div v-if="activeTab === 'ict' && Number(row.item.Qty) > 1" class="asset-secondary">Qty: {{ row.item.Qty }}</div>
             </template>
+            <template v-slot:cell(OfficeName)="row">
+              <span>{{ row.item.OfficeName || "—" }}</span>
+            </template>
             <template v-slot:cell(IsAssigned)="row">
-              <span class="asset-assignment" :class="{ 'asset-assignment-active': row.item.IsAssigned }">{{ row.item.IsAssigned ? "Assigned" : "Unassigned" }}</span>
+              <span class="asset-assignment" :class="{ 'asset-assignment-active': isAssetAssigned(row.item) }">{{ isAssetAssigned(row.item) ? "Assigned" : "Unassigned" }}</span>
             </template>
             <template v-slot:cell(actions)="row">
               
@@ -2600,6 +2605,15 @@ export default {
     tableFields() {
       if (this.activeTab === "ict") return this.ictFields;
       const incoming = this.activeTab === "new-pending";
+      if (!incoming) return [
+        { key: "selected", label: "", thStyle: { width: "36px" } },
+        { key: "PropertyNo", label: "Property No.", sortable: true, thStyle: { width: "19%" } },
+        { key: "Description", label: "Asset Name", sortable: true },
+        { key: "OfficeName", label: "Department", sortable: true, thStyle: { width: "18%" } },
+        { key: "Status", label: "Status", sortable: true, thStyle: { width: "12%" } },
+        { key: "IsAssigned", label: "Assignment", thStyle: { width: "12%" } },
+        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "108px" } }
+      ];
       return [
         { key: "selected", label: "", thStyle: { width: "36px" } },
         { key: "PropertyNo", label: incoming ? "PR / PO No." : "Property No.", sortable: true, thStyle: { width: "20%" } },
@@ -2894,6 +2908,7 @@ export default {
   },
 
   methods: {
+    isAssetAssigned(item) { return item.IsAssigned === true || item.IsAssigned === 1 || item.IsAssigned === "1" || String(item.IsAssigned).toLowerCase() === "true"; },
     filterAssetOption(option, label, search) {
       const query = String(search || "").trim().toLowerCase();
       const haystack = [label, option && option.text, option && option.value, option && option.AccountCode, option && option.AccountTitle, option && option.OfficeName].filter(v => v != null).join(" ").toLowerCase();

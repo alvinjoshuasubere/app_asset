@@ -2024,11 +2024,10 @@
           </b-row>
 
           <div class="inventory-summary" aria-label="Filtered inventory summary">
-            <div class="inventory-metric"><span class="inventory-metric-label">Matching records</span><strong>{{ totalRows }}</strong></div>
-            <div class="inventory-metric" v-if="activeTab === 'all'"><span class="inventory-metric-label">Assigned</span><strong class="inventory-green">{{ filteredItems.filter(item => item.IsAssigned).length }}</strong></div>
-            <div class="inventory-metric" v-if="activeTab === 'all'"><span class="inventory-metric-label">Unassigned</span><strong>{{ filteredItems.filter(item => !item.IsAssigned).length }}</strong></div>
-            <div class="inventory-metric" v-if="activeTab !== 'ict'"><span class="inventory-metric-label">Selected</span><strong>{{ selectedItems.length }}</strong></div>
-            <div class="inventory-metric" v-if="activeTab === 'ict'"><span class="inventory-metric-label">Recorded value</span><strong>{{ formatCurrency(filteredItems.reduce((sum, item) => sum + (Number(item.TotalCost) || 0), 0)) }}</strong></div>
+            <div v-for="metric in inventoryMetrics" :key="metric.label" class="inventory-metric" :class="'inventory-tone-' + metric.tone">
+              <span class="inventory-metric-icon"><font-awesome-icon :icon="metric.icon" /></span>
+              <div class="inventory-metric-copy"><span class="inventory-metric-label">{{ metric.label }}</span><strong>{{ metric.value }}</strong></div>
+            </div>
           </div>
           <div class="asset-filter-panel">
           <b-row>
@@ -2041,7 +2040,7 @@
                       type="search"
                       id="filterEmpInput"
                       class="searchbar"
-                      placeholder="Type to Search"
+                      placeholder="Search by asset tag, description or serial..."
                       debounce="500"
                     ></b-form-input>
                   </b-form-group>
@@ -2195,7 +2194,7 @@
           <div class="asset-records-heading">
             <div><h3>{{ activeTab === "ict" ? "ICT Asset Records" : activeTab === "new-pending" ? "Incoming Asset Records" : "Asset Registry" }}</h3>
               </div>
-            <span class="asset-records-total">{{ totalRows }} {{ totalRows === 1 ? "result" : "results" }}</span>
+            <span class="asset-records-total">{{ bottomLabel }}<template v-if="activeTab === 'ict'"> · Value: {{ formatCurrency(filteredItems.reduce((sum, item) => sum + (Number(item.TotalCost) || 0), 0)) }}</template></span>
           </div>
           <!-- table assets -->
           <b-overlay :show="isBusy" rounded="sm" opacity="0.88" variant="white" class="asset-table-overlay" :aria-busy="isBusy ? 'true' : 'false'">
@@ -2601,6 +2600,28 @@ export default {
   },
 
   computed: {
+    inventoryMetrics() {
+      const rows = this.filteredItems;
+      const count = status => rows.filter(item => String(item.Status || "").trim().toLowerCase() === status).length;
+      if (this.activeTab === "ict") return [
+        { label: "ICT Assets", value: rows.length, icon: "computer", tone: "blue" },
+        { label: "Serviceable", value: count("serviceable"), icon: "circle-check", tone: "green" },
+        { label: "For Repair", value: count("for repair"), icon: "wrench", tone: "amber" },
+        { label: "Unserviceable", value: count("unserviceable"), icon: "circle-xmark", tone: "red" }
+      ];
+      if (this.activeTab === "new-pending") return [
+        { label: "Incoming Assets", value: rows.length, icon: "truck-ramp-box", tone: "blue" },
+        { label: "New", value: count("new"), icon: "circle-plus", tone: "green" },
+        { label: "Pending", value: count("pending"), icon: "clock", tone: "amber" },
+        { label: "Selected", value: this.selectedItems.length, icon: "clipboard-list", tone: "blue" }
+      ];
+      return [
+        { label: "Matching Assets", value: rows.length, icon: "boxes-stacked", tone: "blue" },
+        { label: "Assigned", value: rows.filter(item => item.IsAssigned).length, icon: "circle-check", tone: "green" },
+        { label: "Unassigned", value: rows.filter(item => !item.IsAssigned).length, icon: "users", tone: "amber" },
+        { label: "Selected", value: this.selectedItems.length, icon: "clipboard-list", tone: "blue" }
+      ];
+    },
     tableFields() {
       if (this.activeTab === "ict") return this.ictFields;
       const incoming = this.activeTab === "new-pending";
@@ -2907,7 +2928,7 @@ export default {
       const value = String(status || "").trim().toLowerCase();
       if (value === "serviceable") return "success";
       if (value === "unserviceable") return "danger";
-      if (value === "pending") return "warning";
+      if (value === "pending" || value === "for repair") return "warning";
       if (value === "new") return "primary";
       return "secondary";
     },

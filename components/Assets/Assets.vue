@@ -572,7 +572,9 @@
       no-close-on-backdrop
       header-class="assetColor"
       id="bv-modal-add-asset"
-      size="xl"
+      size="lg"
+      modal-class="aims-entry-modal"
+      scrollable
       @close="cancelAssetDetails"
       @show="initializeAddAsset"
     >
@@ -583,16 +585,7 @@
           </div>
           <div class="modal-title-text">
             <span class="modal-title-main">Add Asset</span>
-            <span class="modal-title-desc"
-              >Fill in the details to create a new asset</span
-            >
-          </div>
-        </div>
-      </template>
-      <b-container fluid class="inventory-entry-form">
-        <div class="section-header">
-          <i class="fas fa-chart-line"></i>
-          <span class="section-title">Classification and acquisition</span>
+            
         </div>
         <b-row>
           <b-col cols="12">
@@ -679,6 +672,7 @@
           </b-col>
         </b-row>
 
+        <h5 class="inventory-entry-heading">Acquisition details</h5>
         <b-row>
           <b-col md="6">
             <b-form-group label-size="sm" label="Asset Department">
@@ -736,17 +730,18 @@
           </b-col>
         </b-row>
 
+        <h5 class="inventory-entry-heading">Warranty</h5>
         <b-row class="mb-3">
           <b-col cols="12">
             <div class="d-flex align-items-center">
-              <span>No Asset Warranty Available</span>
+              
               <b-form-checkbox
                 v-model="assetInfo.hasWarranty"
                 name="has-warranty"
                 value="true"
                 unchecked-value="false"
                 :disabled="!assetInfo.dateAcquired"
-                class="ml-3 mb-0"
+                class="mb-0"
               >
                 Has Warranty
               </b-form-checkbox>
@@ -798,16 +793,8 @@
           </b-col>
         </b-row>
 
-        <hr />
-
         <template v-if="!assetInfo.removeAssignment">
-          <b-row class="mb-4">
-            <b-col cols="12" class="text-center">
-              <h5 class="section-title-custom">
-                <i class="fas fa-user"></i> Assignment Details
-              </h5>
-            </b-col>
-          </b-row>
+          <h5 class="inventory-entry-heading">Assignment details</h5>
 
           <b-row>
             <b-col md="6">
@@ -918,7 +905,7 @@
       </b-container>
 
       <template v-slot:modal-footer>
-        <div>
+        <div class="entry-footer-actions">
           <b-button size="sm" class="greyBtn mr-2" @click="cancelAssetDetails"
             >Cancel</b-button
           >
@@ -936,7 +923,9 @@
       no-close-on-backdrop
       header-class="assetColor"
       id="bv-modal-edit-asset"
-      size="xl"
+      size="lg"
+      modal-class="aims-entry-modal"
+      scrollable
       @close="cancelAssetDetails"
     >
       <template #modal-title>
@@ -946,27 +935,26 @@
           </div>
           <div class="modal-title-text">
             <span class="modal-title-main">Edit Asset</span>
-            <span class="modal-title-desc">Update asset information</span>
+            
           </div>
         </div>
       </template>
-      <b-container fluid>
+      <b-container fluid class="inventory-entry-form">
         <div class="section-header">
           <i class="fas fa-chart-line"></i>
-          <span class="section-title">Asset Details</span>
+          <span class="section-title">Classification</span>
           <div class="property-no-badge">
             Property No: {{ assetInfo.PropertyNo }}
           </div>
           <b-button
             size="lg"
             variant="link"
-            class="text-right"
             @click="showOtherDetailsModal"
-            style="font-size: 1.5rem; color: #0b345f; padding: 0"
+            class="entry-other-details"
             v-b-tooltip.hover
             title="Other Details"
           >
-            <font-awesome-icon icon="ellipsis" />
+            <font-awesome-icon icon="ellipsis" /> Other details
           </b-button>
         </div>
         <b-row>
@@ -1052,6 +1040,7 @@
           </b-col>
         </b-row>
 
+        <h5 class="inventory-entry-heading">Acquisition details</h5>
         <b-row>
           <b-col md="6">
             <b-form-group label-size="sm" label="Asset Department">
@@ -1109,17 +1098,18 @@
           </b-col>
         </b-row>
 
+        <h5 class="inventory-entry-heading">Warranty</h5>
         <b-row class="mb-3">
           <b-col cols="12">
             <div class="d-flex align-items-center">
-              <span>No Asset Warranty Available</span>
+              
               <b-form-checkbox
                 v-model="assetInfo.hasWarranty"
                 name="has-warranty"
                 value="true"
                 unchecked-value="false"
                 :disabled="!assetInfo.dateAcquired"
-                class="ml-3 mb-0"
+                class="mb-0"
               >
                 Has Warranty
               </b-form-checkbox>
@@ -1172,16 +1162,8 @@
           </b-col>
         </b-row>
 
-        <!-- <hr />
-
-        <template v-if="!assetInfo.removeAssignment">
-          <b-row class="mb-4">
-            <b-col cols="12" class="text-center">
-              <h5 class="section-title-custom">
-                <i class="fas fa-user"></i> Assignment Details
-              </h5>
-            </b-col>
-          </b-row>
+        <!-- <template v-if="!assetInfo.removeAssignment">
+          <h5 class="inventory-entry-heading">Assignment details</h5>
 
           <b-row>
             <b-col md="6">
@@ -1284,7 +1266,7 @@
       </b-container>
 
       <template v-slot:modal-footer>
-        <div>
+        <div class="entry-footer-actions">
           <b-button size="sm" class="greyBtn mr-2" @click="cancelAssetDetails"
             >Cancel</b-button
           >
@@ -1548,7 +1530,9 @@
       no-close-on-backdrop
       header-class="assetColor"
       id="bv-modal-ict-asset"
-      size="xl"
+      size="lg"
+      modal-class="aims-entry-modal"
+      scrollable
       @close="resetIctForm"
     >
       <template #modal-title>
@@ -1562,13 +1546,7 @@
             <span class="modal-title-main">
               {{ isIctEditMode ? "Edit ICT Asset" : "Add ICT Asset" }}
             </span>
-            <span class="modal-title-desc">
-              {{
-                isIctEditMode
-                  ? "Update ICT asset information"
-                  : "Fill in the details to create a new ICT asset"
-              }}
-            </span>
+            
           </div>
         </div>
       </template>
@@ -1656,6 +1634,7 @@
           </b-col>
         </b-row>
 
+        <h5 class="inventory-entry-heading">Acquisition details</h5>
         <b-row>
           <b-col md="6">
             <b-form-group label-size="sm" label="Asset Department" class="mb-2">
@@ -1748,7 +1727,7 @@
       </b-container>
 
       <template v-slot:modal-footer>
-        <div>
+        <div class="entry-footer-actions">
           <b-button
             size="sm"
             class="greyBtn mr-2"
@@ -4760,4 +4739,8 @@ export default {
 
 <style>
 .inventory-entry-form .inventory-entry-heading{font-size:14px;font-weight:700;color:#173b68;border-bottom:1px solid #dce5ef;padding:8px 0;margin:8px 0 12px}.inventory-entry-form .form-group>label{font-weight:600;color:#263f59}.inventory-entry-form .form-control,.inventory-entry-form .vs__dropdown-toggle{min-height:36px;border-color:#d5e1ee;border-radius:5px}.inventory-entry-total{display:flex;justify-content:space-between;align-items:center;background:#eef5ff;padding:12px;border-radius:6px;margin:10px 0;color:#173b68}.inventory-entry-total strong{font-size:18px}
+</style>
+
+<style>
+.aims-entry-modal .modal-content{border:0;border-radius:14px;box-shadow:0 18px 60px rgba(20,40,75,.18);overflow:hidden}.aims-entry-modal .modal-header{background:#fff!important;border-bottom:1px solid #e4e9f2;padding:16px 22px;align-items:center}.aims-entry-modal .modal-title-main{color:#203e82!important;font-size:19px;font-weight:700}.aims-entry-modal .modal-title-icon{background:#eaf0fa!important;color:#203e82!important;border-radius:9px}.aims-entry-modal .modal-body{background:#f5f7fb!important;padding:16px 20px}.aims-entry-modal .inventory-entry-form{background:#fff;border-radius:10px;padding:16px 18px}.aims-entry-modal .inventory-entry-heading,.aims-entry-modal .section-header{background:transparent!important;color:#203e82!important;border:0;border-bottom:1px solid #e5eaf2;border-radius:0;padding:10px 0;margin:8px 0 14px;font-size:14px;font-weight:700}.aims-entry-modal .section-title{color:#203e82!important}.aims-entry-modal .section-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.aims-entry-modal .section-header>i{display:none}.aims-entry-modal .property-no-badge{background:#edf2fa!important;color:#203e82!important;border:0;border-radius:6px;padding:5px 9px;font-size:12px}.aims-entry-modal .entry-other-details{font-size:12px;color:#203e82;padding:5px 8px;margin-left:auto}.aims-entry-modal .form-group{margin-bottom:12px!important}.aims-entry-modal .form-group label{font-size:12px;font-weight:600;color:#34445e}.aims-entry-modal .form-control,.aims-entry-modal .vs__dropdown-toggle{min-height:38px;border:1px solid #d8e0ec;border-radius:7px;font-size:13px;box-shadow:none}.aims-entry-modal .form-control:focus,.aims-entry-modal .vs--open .vs__dropdown-toggle{border-color:#6586c2;box-shadow:0 0 0 3px rgba(32,62,130,.08)}.aims-entry-modal .form-control[readonly],.aims-entry-modal .form-control:disabled{background:#f0f3f8;color:#526178}.aims-entry-modal .input-group-text{background:#eef2f8;border-color:#d8e0ec;color:#203e82}.aims-entry-modal .input-group .form-control{border-radius:0 7px 7px 0}.aims-entry-modal .input-group:has(.input-group-append) .form-control{border-radius:7px 0 0 7px}.aims-entry-modal .modal-footer{background:#fff!important;border-top:1px solid #e4e9f2;padding:12px 22px}.aims-entry-modal .entry-footer-actions{display:flex;justify-content:flex-end;gap:8px;width:100%}.aims-entry-modal .entry-footer-actions .btn{min-width:105px;min-height:38px;border-radius:8px;font-weight:600;margin:0!important}.aims-entry-modal .entry-footer-actions .primaryBtn{background:#203e82!important;color:white!important;border:1px solid #203e82!important}.aims-entry-modal .entry-footer-actions .greyBtn{background:white!important;color:#34445e!important;border:1px solid #d8e0ec!important}@media(max-width:575px){.aims-entry-modal .modal-body{padding:8px}.aims-entry-modal .inventory-entry-form{padding:12px}.aims-entry-modal .modal-header,.aims-entry-modal .modal-footer{padding:12px}.aims-entry-modal .entry-footer-actions .btn{flex:1}}
 </style>

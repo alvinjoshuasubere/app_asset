@@ -24,6 +24,21 @@
     </div>
 
     <!-- ── Bottom Row ── -->
+    <div class="inventory-dashboard-extra">
+      <div v-if="inventoryError" class="inventory-notice" role="status">Inventory breakdown unavailable. Refresh to retry.</div>
+      <div class="inventory-kpis">
+        <div v-for="card in inventoryCards" :key="card.label" class="inventory-kpi">
+          <span>{{ card.label }}</span><strong>{{ inventoryReady ? card.value : "—" }}</strong>
+        </div>
+      </div>
+      <div class="inventory-office-panel" v-if="inventoryReady">
+        <h4>Assets by department</h4>
+        <div v-for="office in officeBreakdown" :key="office.name" class="inventory-office-row">
+          <span>{{ office.name }}</span><div class="inventory-track"><div :style="{width: office.pct + '%'}"></div></div><strong>{{ formatNumber(office.total) }}</strong>
+        </div>
+        <p v-if="!officeBreakdown.length">No department records available.</p>
+      </div>
+    </div>
     <div class="bottom-row">
 
       <!-- Category Table -->
@@ -112,6 +127,7 @@ export default {
   data() {
     return {
       loading: false,
+      inventoryRows: [], inventoryReady: false, inventoryError: false, chartInstance: null,
       currentYear: new Date().getFullYear(),
       catPage: 1,
       catPerPage: 10,
@@ -129,6 +145,23 @@ export default {
     };
   },
   computed: {
+    inventoryCards() {
+      const rows = this.inventoryRows;
+      const count = status => rows.filter(r => String(r.Status || "").toLowerCase().trim() === status).length;
+      return [
+        { label: "Assigned", value: this.formatNumber(rows.filter(r => r.IsAssigned === true || Number(r.IsAssigned) === 1).length) },
+        { label: "Unassigned", value: this.formatNumber(rows.filter(r => r.IsAssigned === false || r.IsAssigned === 0 || r.IsAssigned === "0").length) },
+        { label: "Serviceable", value: this.formatNumber(count("serviceable")) },
+        { label: "Unserviceable", value: this.formatNumber(count("unserviceable")) },
+        { label: "Pending", value: this.formatNumber(count("pending")) },
+        { label: "Recorded unit costs", value: new Intl.NumberFormat("en-PH", {style:"currency",currency:"PHP"}).format(rows.reduce((sum,r)=>sum+(Number(String(r.UnitCost || 0).replace(/,/g,""))||0),0)) }
+      ];
+    },
+    officeBreakdown() {
+      const groups = {};
+      this.inventoryRows.forEach(r => { const name = r.OfficeName || r.Office || "Unspecified"; groups[name] = (groups[name] || 0) + 1; });
+      return Object.keys(groups).map(name => ({name,total:groups[name],pct:100*groups[name]/Math.max(1,this.inventoryRows.length)})).sort((a,b)=>b.total-a.total).slice(0,8);
+    },
     paginatedCategories() {
       const start = (this.catPage - 1) * this.catPerPage;
       return this.categories.slice(start, start + this.catPerPage);
@@ -140,12 +173,16 @@ export default {
   mounted() {
     this.$nextTick(() => this.drawChart());
   },
+  beforeDestroy() { if (this.chartInstance) this.chartInstance.destroy(); },
   methods: {
     formatNumber(val) {
       return Number(val).toLocaleString("en-PH");
     },
     async loadAll() {
+      if (this.loading) return;
       this.loading = true;
+      this.inventoryError = false;
+      const inventoryTask = this.loadInventory();
       try {
         const res = await this.$axios.get(
           `${this.$axios.defaults.baseURL}/dashboard/get-all`
@@ -183,8 +220,27 @@ export default {
       } catch (e) {
         console.error('Failed to load dashboard data:', e);
       } finally {
+        await inventoryTask;
         this.loading = false;
+        this.$nextTick(() => this.drawChart());
       }
+    },
+    async loadInventory() {
+      try {
+        const res = await this.$axios.get(`${this.$axios.defaults.baseURL}/items/get-filter?text=`);
+        if (!Array.isArray(res.data)) throw new Error("Unexpected inventory response");
+        this.inventoryRows = res.data;
+        const groups = {};
+        this.inventoryRows.forEach(r => {
+          const key = r.Subcategory || r.Category || "Unclassified";
+          if (!groups[key]) groups[key] = {subcategory:key,total:0,obsolete:0};
+          groups[key].total++;
+          if (String(r.Status || "").toLowerCase().trim() === "obsolete") groups[key].obsolete++;
+        });
+        this.categories = Object.values(groups).sort((a,b)=>b.total-a.total).map(r=>({...r,pct:(100*r.total/Math.max(1,this.inventoryRows.length)).toFixed(1)+"%"}));
+        this.catPage = 1;
+        this.inventoryReady = true;
+      } catch(e) { this.inventoryError = true; this.inventoryReady = false; }
     },
     drawChart() {
       const canvas = this.$refs.lineChart;
@@ -203,7 +259,8 @@ export default {
     renderChart(canvas) {
       const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
-      new Chart(canvas, {
+      if (this.chartInstance) this.chartInstance.destroy();
+      this.chartInstance = new Chart(canvas, {
         type: "line",
         data: {
           labels: months,
@@ -253,4 +310,5 @@ export default {
 </script>
 
 <style scoped>
+.inventory-dashboard-extra{margin:12px 0}.inventory-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.inventory-kpi,.inventory-office-panel{background:#fff;border:1px solid #dce5ef;border-radius:8px;padding:14px}.inventory-kpi span{display:block;color:#52647b;font-size:12px}.inventory-kpi strong{display:block;color:#173b68;font-size:21px;margin-top:5px}.inventory-office-panel{margin-top:10px}.inventory-office-panel h4{font-size:15px;color:#173b68}.inventory-office-row{display:grid;grid-template-columns:minmax(100px,2fr) 3fr 60px;gap:12px;align-items:center;padding:6px 0;font-size:13px}.inventory-track{height:8px;background:#e8eff8;border-radius:4px;overflow:hidden}.inventory-track div{height:100%;background:#1559a6}.inventory-notice{color:#85500b;padding:8px}.inventory-office-row strong{text-align:right}
 </style>

@@ -4117,7 +4117,7 @@ export default {
           width: 200,
           margin: 1,
           color: { dark: "#000000", light: "#FFFFFF" },
-        }).then((url) => ({ assetTag, url, description: item.Description, office: item.OfficeName || item.Office, propertyLabel: true }));
+        }).then((url) => ({ assetTag, url, amount: item.UnitCost, office: item.OfficeName || item.Office, propertyLabel: true }));
       });
       Promise.all(qrPromises)
         .then((results) => {
@@ -4151,7 +4151,7 @@ export default {
     generateMultiplePrintContent(qrData) {
       const qrCodesHtml = qrData
         .map(
-          ({ assetTag, url, description, office, propertyLabel }) => `
+          ({ assetTag, url, amount, office, propertyLabel }) => `
         <div class="sticker-item">
           <div class="sticker-container">
             <div class="details-column">
@@ -4160,7 +4160,7 @@ export default {
               <div class="info-section">
                 <div class="property-no">${this.escapePrintText(assetTag)}</div>
                 <div class="asset-label">${propertyLabel ? "Property No." : "ICT Asset Tag"}</div>
-                ${propertyLabel ? `<div class="print-detail">${this.escapePrintText(description)}</div><div class="print-detail">${this.escapePrintText(office)}</div>` : ""}
+                ${propertyLabel ? `<div class="print-detail">${this.escapePrintText(office || "—")}</div><div class="print-detail">Amount: ${amount == null || amount === "" ? "—" : this.escapePrintText("₱" + this.formatCurrency(amount))}</div>` : ""}
               </div>
             </div>
             <div class="qr-container"><img src="${url}" alt="QR"></div>

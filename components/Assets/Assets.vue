@@ -2119,7 +2119,7 @@
                     <font-awesome-icon icon="qrcode" class="mr-1" /> Generate QR Batch
                   </b-button>
                   <b-button
-                    class="defaultBtn asset-batch-button"
+                    class="defaultBtn asset-add-button"
                     size="sm"
                     v-b-tooltip.hover
                     :title="
@@ -4789,4 +4789,9 @@ export default {
 
 <style>
 body .asset-row-actions .asset-actions-title, body .asset-row-actions .asset-actions-title .dropdown-header { font-size:10px !important; font-weight:600; line-height:1.3; padding-top:5px; padding-bottom:5px; }
+</style>
+
+<style>
+.aims-assets-workspace .asset-filter-panel .asset-create-buttons .asset-add-button { background:#203e82 !important; border:1px solid #203e82 !important; color:#fff !important; width:100%; min-height:38px; border-radius:8px; font-size:12px; white-space:normal; }
+.aims-assets-workspace .asset-filter-panel .asset-create-buttons .asset-add-button:hover { background:#173064 !important; }
 </style>

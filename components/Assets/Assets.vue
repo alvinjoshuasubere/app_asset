@@ -2139,7 +2139,7 @@
 
           </div>
 
-          <b-row class="mt-2 asset-bulk-toolbar" v-if="activeTab !== 'ict'">
+          <b-row class="mt-2 asset-bulk-toolbar">
             <b-col
               cols="12"
               class="d-flex justify-content-between align-items-center"
@@ -2164,7 +2164,7 @@
                     {{ isTransferring ? "Transferring..." : `Transfer Selected to Assets (${selectedItems.length})` }}
                   </b-button>
                 </template>
-                <template v-else>
+                <template v-else-if="activeTab === 'all'">
                   <b-form-checkbox
                     v-model="selectAll"
                     @change="toggleSelectAll"
@@ -2179,11 +2179,12 @@
                     @click="generateMultipleQRCodes"
                   >
                     <font-awesome-icon icon="qrcode" class="mr-2" />
-                    Generate QR Codes ({{ selectedItems.length }})
+                    Print Property QR ({{ selectedItems.length }})
                   </b-button>
                 </template>
               </div>
               <b-button
+                v-if="activeTab === 'ict'"
                 @click="$bvModal.show('bv-modal-batch-tags')"
                 variant="primary"
                 size="sm"
@@ -2227,7 +2228,7 @@
           >
             <template v-slot:cell(selected)="row">
               <b-form-checkbox
-                v-if="activeTab === 'new-pending' || row.item.AssetTag"
+                v-if="activeTab === 'new-pending' || row.item.PropertyNo"
                 v-model="row.item.selected"
                 @change="toggleSelection(row.item)"
               ></b-form-checkbox>
@@ -4006,7 +4007,7 @@ export default {
 
     // ── Selection helpers ─────────────────────────────────────────────────
     getSelectionId(item) {
-      return item.IncomingAssetId || item.AssetTag || item.ItemHdrId;
+      return this.activeTab === "new-pending" ? (item.IncomingAssetId || item.ItemHdrId) : (item.ItemDtlId || item.PropertyNo || item.ItemHdrId);
     },
     toggleSelection(item) {
       const id = this.getSelectionId(item);
@@ -4019,13 +4020,13 @@ export default {
           (s) => this.getSelectionId(s) !== id
         );
       }
-      this.selectAll = this.selectedItems.length === this.paginatedItems.length;
+      const eligible = this.paginatedItems.filter(item => this.activeTab === "new-pending" || item.PropertyNo);
+      this.selectAll = eligible.length > 0 && eligible.every(item => this.selectedItems.some(s => this.getSelectionId(s) === this.getSelectionId(item)));
     },
     toggleSelectAll(value) {
-      this.paginatedItems.forEach((item) => {
-        item.selected = value;
-      });
-      this.selectedItems = value ? [...this.paginatedItems] : [];
+      const eligible = this.paginatedItems.filter(item => this.activeTab === "new-pending" || item.PropertyNo);
+      this.paginatedItems.forEach(item => { this.$set(item, "selected", value && eligible.includes(item)); });
+      this.selectedItems = value ? [...eligible] : [];
     },
 
     openTransferIncomingConfirm() {
@@ -4110,13 +4111,13 @@ export default {
         return;
       }
       const qrPromises = this.selectedItems.map((item) => {
-        const assetTag = item.AssetTag;
+        const assetTag = String(item.PropertyNo || "").trim();
         if (!assetTag) return Promise.resolve(null);
         return QRCode.toDataURL(assetTag, {
           width: 200,
           margin: 1,
           color: { dark: "#000000", light: "#FFFFFF" },
-        }).then((url) => ({ assetTag, url }));
+        }).then((url) => ({ assetTag, url, description: item.Description, office: item.OfficeName || item.Office, propertyLabel: true }));
       });
       Promise.all(qrPromises)
         .then((results) => {
@@ -4146,18 +4147,20 @@ export default {
           });
         });
     },
+    escapePrintText(value) { return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
     generateMultiplePrintContent(qrData) {
       const qrCodesHtml = qrData
         .map(
-          ({ assetTag, url }) => `
+          ({ assetTag, url, description, office, propertyLabel }) => `
         <div class="sticker-item">
           <div class="sticker-container">
             <div class="details-column">
               <div class="logo-header"><img src="city_logo.png" class="logo-img" alt="LOGO"></div>
               <div class="city-label">City Government of Koronadal</div>
               <div class="info-section">
-                <div class="property-no">${assetTag}</div>
-                <div class="asset-label">Asset Property</div>
+                <div class="property-no">${this.escapePrintText(assetTag)}</div>
+                <div class="asset-label">${propertyLabel ? "Property No." : "ICT Asset Tag"}</div>
+                ${propertyLabel ? `<div class="print-detail">${this.escapePrintText(description)}</div><div class="print-detail">${this.escapePrintText(office)}</div>` : ""}
               </div>
             </div>
             <div class="qr-container"><img src="${url}" alt="QR"></div>
@@ -4178,6 +4181,7 @@ export default {
         .logo-img { max-height: 100%; object-fit: contain; }
         .city-label { font-size: 6pt; font-weight: bold; text-transform: uppercase; border-bottom: 0.5pt solid black; width: 90%; padding-bottom: 0.5mm; margin-bottom: 1.5mm; line-height: 1; }
         .property-no { font-size: 11pt; font-family: 'Arial Black', sans-serif; font-weight: 900; margin-bottom: 1mm; line-height: 1; }
+        .print-detail { font-size: 6pt; line-height: 1.1; overflow-wrap: anywhere; max-height: 3em; overflow: hidden; }
         .asset-label { font-size: 5.5pt; text-transform: uppercase; letter-spacing: 0.5px; }
         .qr-container { width: 27mm; height: 27mm; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .qr-container img { max-width: 100%; max-height: 100%; display: block; }

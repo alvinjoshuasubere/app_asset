@@ -1892,7 +1892,7 @@
                 v-model="ictAssociationFilter"
                 type="search"
                 size="sm"
-                placeholder="Type to Search"
+                placeholder="Search inventory..."
                 debounce="500"
                 @input="fetchIctAssociationItems"
               ></b-form-input>
@@ -2023,6 +2023,13 @@
             </b-col>
           </b-row>
 
+          <div class="inventory-summary" aria-label="Filtered inventory summary">
+            <div class="inventory-metric"><span class="inventory-metric-label">Matching records</span><strong>{{ totalRows }}</strong></div>
+            <div class="inventory-metric" v-if="activeTab === 'all'"><span class="inventory-metric-label">Assigned</span><strong class="inventory-green">{{ filteredItems.filter(item => item.IsAssigned).length }}</strong></div>
+            <div class="inventory-metric" v-if="activeTab === 'all'"><span class="inventory-metric-label">Unassigned</span><strong>{{ filteredItems.filter(item => !item.IsAssigned).length }}</strong></div>
+            <div class="inventory-metric" v-if="activeTab !== 'ict'"><span class="inventory-metric-label">Selected</span><strong>{{ selectedItems.length }}</strong></div>
+            <div class="inventory-metric" v-if="activeTab === 'ict'"><span class="inventory-metric-label">Recorded value</span><strong>{{ formatCurrency(filteredItems.reduce((sum, item) => sum + (Number(item.TotalCost) || 0), 0)) }}</strong></div>
+          </div>
           <div class="asset-filter-panel">
           <b-row>
             <b-col cols="12">
@@ -2249,10 +2256,9 @@
             </template>
             <template v-slot:cell(Category)="row">
               <div class="asset-info-block">
-                <div class="asset-primary">{{ row.item.Subcategory || row.item.Category || "Unclassified" }}</div>
-                <div class="asset-secondary" v-if="row.item.Category && row.item.Subcategory">{{ row.item.Category }}</div>
-                <div class="asset-secondary">{{ row.item.Description || "—" }}</div>
-                <div class="asset-secondary" v-if="row.item.AccountCode || row.item.AccountTitle">{{ row.item.AccountCode }} {{ row.item.AccountTitle }}</div>
+                <div class="asset-primary inventory-description">{{ row.item.Description || row.item.Subcategory || row.item.Category || "Unclassified" }}</div>
+                <div class="inventory-classification" v-if="row.item.Category || row.item.Subcategory">{{ row.item.Category }}<span v-if="row.item.Category && row.item.Subcategory"> / </span>{{ row.item.Subcategory }}</div>
+                <div class="asset-secondary inventory-account" v-if="row.item.AccountCode || row.item.AccountTitle">{{ row.item.AccountCode }} {{ row.item.AccountTitle }}</div>
                 <div class="asset-secondary" v-if="activeTab === 'ict' && row.item.Model">Model: {{ row.item.Model }}</div>
                 <b-badge v-if="isMissingAssetSubcategory(row.item)" variant="warning" class="subcategory-warning-badge">Needs Subcategory</b-badge>
               </div>
@@ -2600,9 +2606,9 @@ export default {
       const incoming = this.activeTab === "new-pending";
       return [
         { key: "selected", label: "", thStyle: { width: "36px" } },
-        { key: "PropertyNo", label: incoming ? "PR / PO No." : "Property No.", sortable: true, thStyle: { width: "23%" } },
-        { key: "Category", label: "Asset Information", sortable: true },
-        { key: "Status", label: "Status", sortable: true, thStyle: { width: "16%" } },
+        { key: "PropertyNo", label: incoming ? "PR / PO No." : "Property No.", sortable: true, thStyle: { width: "20%" } },
+        { key: "Category", label: "Item / Classification", sortable: true },
+        { key: "Status", label: "Status", sortable: true, thStyle: { width: "13%" } },
         ...(!incoming ? [{ key: "IsAssigned", label: "Assignment", thStyle: { width: "14%" } }] : []),
         { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "108px" } }
       ];

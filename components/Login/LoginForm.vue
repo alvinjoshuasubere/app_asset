@@ -1,14 +1,14 @@
 <template>
   <div class="login-page">
     <transition name="toast">
-      <div v-if="alert.showAlert" class="login-toast" :class="'toast-' + alert.variant">
+      <div v-if="alert.showAlert" class="login-toast" role="status" :class="'toast-' + alert.variant">
         <div class="toast-icon">
           <font-awesome-icon v-if="alert.variant == 'success'" icon="circle-check" />
           <font-awesome-icon v-else-if="alert.variant == 'danger'" icon="circle-exclamation" />
           <font-awesome-icon v-else icon="info-circle" />
         </div>
         <span class="toast-msg">{{ alert.message }}</span>
-        <button class="toast-close" @click="alert.showAlert = 0">&times;</button>
+        <button class="toast-close" aria-label="Dismiss notification" @click="alert.showAlert = 0">&times;</button>
       </div>
     </transition>
 
@@ -495,7 +495,7 @@ $success: #059669;
 
 .login-toast {
   position: fixed;
-  top: 24px;
+  bottom: 24px;
   right: 24px;
   z-index: 10000;
   display: flex;
@@ -508,6 +508,7 @@ $success: #059669;
   color: #fff;
   font-size: 14px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  background: linear-gradient(135deg, #1559a6, #2479ce);
   &.toast-success { background: linear-gradient(135deg, $success, #10b981); }
   &.toast-danger { background: linear-gradient(135deg, $danger, #ef4444); }
   &.toast-warning { background: linear-gradient(135deg, #d97706, #f59e0b); }
@@ -522,8 +523,8 @@ $success: #059669;
 
 .toast-enter-active { animation: toastIn 0.3s ease-out; }
 .toast-leave-active { animation: toastOut 0.25s ease-in forwards; }
-@keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes toastOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-10px); } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(10px); } }
 
 .brand-system-mark { display: inline-flex; align-items: center; gap: 10px; padding: 9px 13px; margin: 4px 0 22px; border: 1px solid rgba(255,255,255,.24); border-radius: 8px; background: rgba(255,255,255,.10); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
 .brand-features { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 28px; font-size: 12px; color: #eef5ff; }
@@ -550,7 +551,7 @@ $success: #059669;
   .meta-item { width: 100%; justify-content: center; }
   .form-panel { padding: 24px 18px 28px; }
   .form-title { font-size: 28px; }
-  .login-toast { left: 14px; right: 14px; min-width: 0; max-width: none; }
+  .login-toast { bottom: 14px; left: 14px; right: 14px; min-width: 0; max-width: none; }
 }
 
 /* Open, white split-screen layout inspired by the supplied reference. */

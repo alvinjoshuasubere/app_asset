@@ -4181,7 +4181,7 @@ export default {
         .logo-img { max-height: 100%; object-fit: contain; }
         .city-label { font-size: 6pt; font-weight: bold; text-transform: uppercase; border-bottom: 0.5pt solid black; width: 90%; padding-bottom: 0.5mm; margin-bottom: 1.5mm; line-height: 1; }
         .property-no { font-size: 11pt; font-family: 'Arial Black', sans-serif; font-weight: 900; margin-bottom: 1mm; line-height: 1; }
-        .print-detail { font-size: 6pt; line-height: 1.1; overflow-wrap: anywhere; max-height: 3em; overflow: hidden; }
+        .print-detail { font-size: 5pt; font-weight: 400; line-height: 1.05; overflow-wrap: anywhere; max-height: 3em; overflow: hidden; }
         .asset-label { font-size: 5.5pt; text-transform: uppercase; letter-spacing: 0.5px; }
         .qr-container { width: 27mm; height: 27mm; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .qr-container img { max-width: 100%; max-height: 100%; display: block; }

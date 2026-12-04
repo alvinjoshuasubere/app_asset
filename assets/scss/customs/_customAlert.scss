@@ -8,7 +8,7 @@
   z-index: 10000;
   width: max-content;
   min-width: 280px;
-  max-width: min(440px, calc(100vw - 48px));
+  max-width: 440px; max-width: calc(100vw - 48px);
   margin: 0;
   padding: 14px 48px 14px 16px;
   border: 0;
@@ -30,7 +30,7 @@
 .b-toaster.b-toaster-bottom-left, .b-toaster.b-toaster-bottom-center,
 .b-toaster.b-toaster-bottom-full, .b-toaster.b-toaster-bottom-right {
   top: auto !important; bottom: 24px !important; right: 24px !important; left: auto !important;
-  width: min(440px, calc(100vw - 48px)); max-width: 440px;
+  width: 440px; max-width: calc(100vw - 48px); max-width: 440px;
 }
 .b-toaster .b-toaster-slot { max-width: 100% !important; }
 .b-toaster .b-toast { max-width: 100% !important; width: 100%; }
@@ -55,16 +55,18 @@
 body .alert.alert-dismissible, body .alert:has(.alert-font),
 body .login-toast, body .b-toaster {
   position: fixed !important;
-  inset: auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto !important;
+  top: auto !important;
+  left: auto !important;
+  right: 12px !important;
+  bottom: 12px !important;
   margin: 0 !important;
   z-index: 2147483000 !important;
   box-sizing: border-box !important;
-  width: min(420px, calc(100vw - 24px)) !important;
+  width: 420px !important; max-width: calc(100vw - 24px) !important;
   min-width: 0 !important;
   max-width: calc(100vw - 24px) !important;
   max-height: calc(100vh - 24px);
-  max-height: calc(100dvh - 24px);
-  overflow-y: auto;
+  
   overflow-wrap: anywhere;
   white-space: normal;
 }

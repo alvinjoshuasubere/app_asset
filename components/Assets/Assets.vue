@@ -589,10 +589,10 @@
           </div>
         </div>
       </template>
-      <b-container fluid>
+      <b-container fluid class="inventory-entry-form">
         <div class="section-header">
           <i class="fas fa-chart-line"></i>
-          <span class="section-title">Asset Details</span>
+          <span class="section-title">Classification and acquisition</span>
         </div>
         <b-row>
           <b-col cols="12">
@@ -609,7 +609,7 @@
 
         <b-row>
           <b-col md="6">
-            <b-form-group label-size="sm" label="Asset Account">
+            <b-form-group label-size="sm" label="Asset Account *">
               <v-select
                 v-model="assetInfo.assetAccount"
                 :options="assetAccountOptions"
@@ -708,7 +708,7 @@
 
         <b-row>
           <b-col md="6">
-            <b-form-group label-size="sm" label="Item Description">
+            <b-form-group label-size="sm" label="Item Description *">
               <b-form-textarea
                 size="sm"
                 v-model="assetInfo.itemDescription"
@@ -1573,7 +1573,8 @@
         </div>
       </template>
 
-      <b-container fluid>
+      <b-container fluid class="inventory-entry-form">
+        <h5 class="inventory-entry-heading">Classification and acquisition</h5>
         <b-row>
           <b-col md="6">
             <b-form-group label-size="sm" label="Status" class="mb-2">
@@ -1589,7 +1590,7 @@
 
         <b-row>
           <b-col md="6">
-            <b-form-group label-size="sm" label="Asset Account" class="mb-2">
+            <b-form-group label-size="sm" label="Asset Account *" class="mb-2">
               <v-select
                 v-model="ictInfo.ictAccount"
                 :options="assetAccountOptions"
@@ -1623,7 +1624,7 @@
 
         <b-row>
           <b-col md="6">
-            <b-form-group label-size="sm" label="Subcategory" class="mb-2">
+            <b-form-group label-size="sm" label="Subcategory *" class="mb-2">
               <v-select
                 v-model="ictInfo.ictSubcategory"
                 :options="assetSubcategoryOptions"
@@ -1682,7 +1683,8 @@
           </b-col>
         </b-row>
 
-        <b-form-group label-size="sm" label="Item Description" class="mb-2">
+        <h5 class="inventory-entry-heading">Item identification</h5>
+        <b-form-group label-size="sm" label="Item Description *" class="mb-2">
           <b-form-textarea
             v-model="ictInfo.description"
             rows="3"
@@ -1735,6 +1737,7 @@
           </b-col>
         </b-row>
 
+        <div class="inventory-entry-total"><span>Estimated total cost</span><strong>₱ {{ formatCurrency((Number(String(ictInfo.cost || 0).replace(/,/g, "")) || 0) * (Number(ictInfo.qty) || 0)) }}</strong></div>
         <b-form-group label-size="sm" label="Remarks" class="mb-2">
           <b-form-textarea
             v-model="ictInfo.remarks"
@@ -3367,7 +3370,7 @@ export default {
       this.$bvModal.show("bv-modal-ict-asset");
     },
     async saveIctAsset() {
-      if (!this.ictInfo.description) {
+      if (!String(this.ictInfo.description || "").trim()) {
         this.showAlert("Description is required.", "warning");
         return;
       }
@@ -3376,6 +3379,10 @@ export default {
         return;
       }
 
+      if (!Number.isInteger(Number(this.ictInfo.qty)) || Number(this.ictInfo.qty) < 1) {
+        this.showAlert("Quantity must be a positive whole number.", "warning");
+        return;
+      }
       this.isIctSaving = true;
       try {
         const payload = {
@@ -4343,6 +4350,10 @@ export default {
       }
     },
     async saveAssetChanges() {
+      if (!String(this.assetInfo.itemDescription || "").trim() || !this.assetInfo.assetAccount) {
+        this.showAlert("Asset account and item description are required.", "warning");
+        return;
+      }
       try {
         let itemHdrId = null;
 
@@ -4730,4 +4741,8 @@ export default {
 .asset-search-select.vs--open .vs__selected { display:none !important; }
 .asset-search-select.vs--open .vs__search { width:100% !important; }
 .asset-search-select .vs__actions { flex-shrink:0; }
+</style>
+
+<style>
+.inventory-entry-form .inventory-entry-heading{font-size:14px;font-weight:700;color:#173b68;border-bottom:1px solid #dce5ef;padding:8px 0;margin:8px 0 12px}.inventory-entry-form .form-group>label{font-weight:600;color:#263f59}.inventory-entry-form .form-control,.inventory-entry-form .vs__dropdown-toggle{min-height:36px;border-color:#d5e1ee;border-radius:5px}.inventory-entry-total{display:flex;justify-content:space-between;align-items:center;background:#eef5ff;padding:12px;border-radius:6px;margin:10px 0;color:#173b68}.inventory-entry-total strong{font-size:18px}
 </style>

@@ -1990,36 +1990,48 @@
           <span class="breadcrumb-separator">▶</span>
           <span class="breadcrumb-current">Assets</span>
         </nav>
-        <b-card class="cardProfile mainContent">
+        <b-card class="cardProfile mainContent aims-assets-workspace">
+          <header class="asset-workspace-heading">
+            <div>
+              <p class="asset-workspace-kicker">Asset Management</p>
+              <h1 class="asset-workspace-title">Assets</h1>
+              <p class="asset-workspace-description">Manage property records, incoming assets and ICT equipment.</p>
+            </div>
+            <div class="asset-workspace-count" aria-live="polite"><strong>{{ totalRows }}</strong> {{ totalRows === 1 ? "record" : "records" }}</div>
+          </header>
           <!-- Tab Navigation -->
           <b-row class="mb-3">
             <b-col cols="12">
-              <div class="asset-tabs">
+              <div class="asset-tabs" role="tablist" aria-label="Asset categories">
                 <button
                   :class="['tab-button', { active: activeTab === 'all' }]"
+                  role="tab" :aria-selected="activeTab === 'all'"
                   @click="selectTab('all')"
                 >
-                  All Assets
+                  <font-awesome-icon icon="boxes-stacked" class="asset-tab-icon" /> All Assets
                 </button>
                 <button
                   :class="[
                     'tab-button',
                     { active: activeTab === 'new-pending' },
                   ]"
+                  role="tab" :aria-selected="activeTab === 'new-pending'"
                   @click="selectTab('new-pending')"
                 >
-                  Incoming Assets
+                  <font-awesome-icon icon="truck-ramp-box" class="asset-tab-icon" /> Incoming Assets
                 </button>
                 <button
                   :class="['tab-button', { active: activeTab === 'ict' }]"
+                  role="tab" :aria-selected="activeTab === 'ict'"
                   @click="selectTab('ict')"
                 >
-                  ICT Assets
+                  <font-awesome-icon icon="computer" class="asset-tab-icon" /> ICT Assets
                 </button>
               </div>
             </b-col>
           </b-row>
 
+          <div class="asset-filter-panel">
           <b-row>
             <b-col cols="12">
               <b-row class="align-items-center">
@@ -2125,7 +2137,9 @@
             </b-col>
           </b-row>
 
-          <b-row class="mt-2" v-if="activeTab !== 'ict'">
+          </div>
+
+          <b-row class="mt-2 asset-bulk-toolbar" v-if="activeTab !== 'ict'">
             <b-col
               cols="12"
               class="d-flex justify-content-between align-items-center"
@@ -2179,6 +2193,11 @@
             </b-col>
           </b-row>
 
+          <div class="asset-records-heading">
+            <div><h3>{{ activeTab === "ict" ? "ICT Asset Records" : activeTab === "new-pending" ? "Incoming Asset Records" : "Asset Registry" }}</h3>
+              <p>Browse, sort and manage the records in this category.</p></div>
+            <span class="asset-records-total">{{ totalRows }} {{ totalRows === 1 ? "result" : "results" }}</span>
+          </div>
           <!-- table assets -->
           <b-overlay :show="isBusy" rounded="sm" opacity="0.88" variant="white" class="asset-table-overlay" :aria-busy="isBusy ? 'true' : 'false'">
             <template #overlay>

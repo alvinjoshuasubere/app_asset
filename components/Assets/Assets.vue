@@ -2240,7 +2240,7 @@
             <template v-slot:cell(Description)="row">
               <div v-if="activeTab === 'all'" class="asset-primary d-flex align-items-center">
                 <span>{{ row.item.Subcategory || row.item.Category || "—" }}</span>
-                <b-button v-if="row.item.Description" v-b-tooltip.hover.focus :title="row.item.Description" aria-label="View asset description" variant="link" size="sm" class="asset-description-info ml-2 p-0" @click.stop><font-awesome-icon icon="circle-info" /></b-button>
+                <b-button v-if="row.item.Description" v-b-tooltip.hover.focus="{ customClass: 'asset-description-tooltip', boundary: 'viewport' }" :title="row.item.Description" aria-label="View asset description" variant="link" size="sm" class="asset-description-info ml-2 p-0" @click.stop><font-awesome-icon icon="circle-info" /></b-button>
               </div>
               <div v-else class="asset-primary inventory-description">{{ row.item.Description || row.item.Subcategory || row.item.Category || "—" }}</div>
               <b-badge v-if="activeTab === 'all' && isMissingAssetSubcategory(row.item)" variant="warning">Needs Subcategory</b-badge>
@@ -4781,4 +4781,8 @@ export default {
 .aims-assets-workspace .asset-create-buttons .asset-batch-button { background:#000 !important; border:1px solid #000 !important; color:#fff !important; width:100%; min-height:38px; border-radius:8px; font-size:12px; white-space:normal; }
 .aims-assets-workspace .asset-create-buttons .asset-batch-button:hover { background:#222 !important; }
 @media(max-width:767px){ .aims-assets-workspace .asset-create-buttons { flex:0 0 100%; max-width:100%; } }
+</style>
+
+<style>
+.asset-description-tooltip .tooltip-inner { width:max-content; max-width:440px; max-width:min(440px, calc(100vw - 32px)); padding:12px 16px; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; line-height:1.55; }
 </style>

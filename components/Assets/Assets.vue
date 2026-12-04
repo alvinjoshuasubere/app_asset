@@ -164,7 +164,7 @@
         <!-- Action Buttons -->
         <div class="asset-action-bar">
           <b-dropdown right no-caret variant="outline-primary" boundary="viewport">
-            <template #button-content><span aria-hidden="true">&#8942;</span> Actions</template>
+            <template #button-content><span aria-label="Actions" title="Actions">&#8942;</span></template>
             <b-dropdown-item-button :disabled="!assetDetails.IsAssigned" @click="showUnassignSection">Unassign</b-dropdown-item-button>
             <b-dropdown-item-button :disabled="!assetDetails.IsAssigned" @click="showTransferSection">Transfer</b-dropdown-item-button>
             <b-dropdown-item-button :disabled="assetDetails.IsAssigned" @click="showAssignNewSection">Assign</b-dropdown-item-button>
@@ -2242,8 +2242,11 @@
             </template>
             
             <template v-slot:cell(Description)="row">
-              <div class="asset-primary inventory-description">{{ row.item.Description || row.item.Subcategory || row.item.Category || "—" }}</div>
-              <div v-if="activeTab === 'all' && (row.item.Subcategory || row.item.Category)" class="asset-secondary">{{ row.item.Subcategory || row.item.Category }}</div>
+              <div v-if="activeTab === 'all'" class="asset-primary d-flex align-items-center">
+                <span>{{ row.item.Subcategory || row.item.Category || "—" }}</span>
+                <b-button v-if="row.item.Description" v-b-tooltip.hover.focus :title="row.item.Description" aria-label="View asset description" variant="link" size="sm" class="asset-description-info ml-2 p-0" @click.stop><font-awesome-icon icon="circle-info" /></b-button>
+              </div>
+              <div v-else class="asset-primary inventory-description">{{ row.item.Description || row.item.Subcategory || row.item.Category || "—" }}</div>
               <b-badge v-if="activeTab === 'all' && isMissingAssetSubcategory(row.item)" variant="warning">Needs Subcategory</b-badge>
               <div v-if="activeTab === 'ict' && row.item.Model" class="asset-secondary">Model: {{ row.item.Model }}</div>
             </template>
@@ -2307,7 +2310,7 @@
               
               <b-dropdown class="dropdownBtn asset-row-actions" right variant="link" no-caret toggle-class="asset-action-toggle" boundary="viewport" :popper-opts="{ positionFixed: true }" @click.native.stop>
                 <template #button-content>
-                  <span aria-label="Actions" title="Actions" class="asset-ellipsis"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="asset-action-label">Actions</span></span>
+                  <span aria-label="Actions" title="Actions" class="asset-ellipsis"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
                 </template>
                 <b-dropdown-header class="dropdown-header"
                   >Actions</b-dropdown-header
@@ -2446,7 +2449,7 @@ export default {
         { key: "AccountTitle", label: "Account", sortable: true, class: "text-left", thStyle: { width: "16%" } },
         { key: "Status", label: "Status", sortable: true, sortDirection: "desc", class: "text-left", thStyle: { width: "9%" } },
         { key: "IsAssigned", label: "Assigned", class: "text-center", thStyle: { width: "78px" } },
-        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "108px" } },
+        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "64px" } },
       ],
       assetInfo: {
         status: "Serviceable",
@@ -2615,11 +2618,11 @@ export default {
       if (!incoming) return [
         { key: "selected", label: "", thStyle: { width: "36px" } },
         { key: "PropertyNo", label: "Property No.", sortable: true, thStyle: { width: "19%" } },
-        { key: "Description", label: "Asset Name", sortable: true },
+        { key: "Description", label: "Classification", sortable: true },
         { key: "OfficeName", label: "Department", sortable: true, thStyle: { width: "18%" } },
         { key: "Status", label: "Status", sortable: true, thStyle: { width: "12%" } },
         { key: "IsAssigned", label: "Assignment", thStyle: { width: "12%" } },
-        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "108px" } }
+        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "64px" } }
       ];
       return [
         { key: "selected", label: "", thStyle: { width: "36px" } },
@@ -2627,7 +2630,7 @@ export default {
         { key: "Category", label: "Item / Classification", sortable: true },
         { key: "Status", label: "Status", sortable: true, thStyle: { width: "13%" } },
         ...(!incoming ? [{ key: "IsAssigned", label: "Assignment", thStyle: { width: "14%" } }] : []),
-        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "108px" } }
+        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "64px" } }
       ];
     },
     ictFields() {
@@ -2637,7 +2640,7 @@ export default {
         { key: "DateAcquired", label: "Dates", sortable: true, thStyle: { width: "15%" } },
         { key: "TotalCost", label: "Value", sortable: true, thStyle: { width: "15%" } },
         { key: "Status", label: "Status", sortable: true, thStyle: { width: "14%" } },
-        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "108px" } }
+        { key: "actions", label: "Actions", class: "text-center", thStyle: { width: "64px" } }
       ];
     },
     associatedIctFields() {
@@ -3009,9 +3012,6 @@ export default {
       return () => popper.destroy();
     },
 
-    formatDate(date) {
-      return moment(date).format("MMMM D, YYYY");
-    },
     formatCurrency(value) {
       return new Intl.NumberFormat("en-PH", {
         style: "decimal",
@@ -3595,7 +3595,7 @@ export default {
     // ── Row / Modal actions ────────────────────────────────────────────────
     formatDate(value) {
       if (!value) return "";
-      return moment(value).format("YYYY-MM-DD");
+      return moment(value).isValid() ? moment(value).format("YYYY - MMMM D") : "";
     },
     async fetchAssociatedIctAssets(itemHdrId) {
       this.associatedIctAssets = [];
@@ -4774,4 +4774,9 @@ export default {
 
 <style>
 .aims-entry-modal .modal-content{border:0;border-radius:14px;box-shadow:0 18px 60px rgba(20,40,75,.18);overflow:hidden}.aims-entry-modal .modal-header{background:#fff!important;border-bottom:1px solid #e4e9f2;padding:16px 22px;align-items:center}.aims-entry-modal .modal-title-main{color:#203e82!important;font-size:19px;font-weight:700}.aims-entry-modal .modal-title-icon{background:#eaf0fa!important;color:#203e82!important;border-radius:9px}.aims-entry-modal .modal-body{background:#f5f7fb!important;padding:16px 20px}.aims-entry-modal .inventory-entry-form{background:#fff;border-radius:10px;padding:16px 18px}.aims-entry-modal .inventory-entry-heading,.aims-entry-modal .section-header{background:transparent!important;color:#203e82!important;border:0;border-bottom:1px solid #e5eaf2;border-radius:0;padding:10px 0;margin:8px 0 14px;font-size:14px;font-weight:700}.aims-entry-modal .section-title{color:#203e82!important}.aims-entry-modal .section-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.aims-entry-modal .section-header>i{display:none}.aims-entry-modal .property-no-badge{background:#edf2fa!important;color:#203e82!important;border:0;border-radius:6px;padding:5px 9px;font-size:12px}.aims-entry-modal .entry-other-details{font-size:12px;color:#203e82;padding:5px 8px;margin-left:auto}.aims-entry-modal .form-group{margin-bottom:12px!important}.aims-entry-modal .form-group label{font-size:12px;font-weight:600;color:#34445e}.aims-entry-modal .form-control,.aims-entry-modal .vs__dropdown-toggle{min-height:38px;border:1px solid #d8e0ec;border-radius:7px;font-size:13px;box-shadow:none}.aims-entry-modal .form-control:focus,.aims-entry-modal .vs--open .vs__dropdown-toggle{border-color:#6586c2;box-shadow:0 0 0 3px rgba(32,62,130,.08)}.aims-entry-modal .form-control[readonly],.aims-entry-modal .form-control:disabled{background:#f0f3f8;color:#526178}.aims-entry-modal .input-group-text{background:#eef2f8;border-color:#d8e0ec;color:#203e82}.aims-entry-modal .input-group .form-control{border-radius:0 7px 7px 0}.aims-entry-modal .input-group:has(.input-group-append) .form-control{border-radius:7px 0 0 7px}.aims-entry-modal .modal-footer{background:#fff!important;border-top:1px solid #e4e9f2;padding:12px 22px}.aims-entry-modal .entry-footer-actions{display:flex;justify-content:flex-end;gap:8px;width:100%}.aims-entry-modal .entry-footer-actions .btn{min-width:105px;min-height:38px;border-radius:8px;font-weight:600;margin:0!important}.aims-entry-modal .entry-footer-actions .primaryBtn{background:#203e82!important;color:white!important;border:1px solid #203e82!important}.aims-entry-modal .entry-footer-actions .greyBtn{background:white!important;color:#34445e!important;border:1px solid #d8e0ec!important}@media(max-width:575px){.aims-entry-modal .modal-body{padding:8px}.aims-entry-modal .inventory-entry-form{padding:12px}.aims-entry-modal .modal-header,.aims-entry-modal .modal-footer{padding:12px}.aims-entry-modal .entry-footer-actions .btn{flex:1}}
+</style>
+
+<style>
+.aims-assets-workspace #assetTable .asset-row-actions .asset-action-toggle { width:34px; min-width:34px; height:34px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; }
+.aims-assets-workspace #assetTable .asset-description-info { color:#203e82; min-width:20px; text-decoration:none; }
 </style>

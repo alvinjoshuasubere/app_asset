@@ -48,7 +48,7 @@ $colView_H: #1e4e5f;
 @import "customs/customLogin";
 @import "customs/customPagination";
 @import "customs/customModal";
-@import "customs/customAlert";
+
 @import "customs/customClasses";
 @import "customs/customAssets";
 @import "customs/customSelect";
@@ -202,3 +202,6 @@ input[type="button"] {
 
 // Asset Management System design refresh
 @import "customs/aimsRefresh";
+
+// Notifications must override legacy layout and modal positioning.
+@import "customs/customAlert";
